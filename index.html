@@ -57,7 +57,7 @@
   .btn-activate { width: 100%; padding: 18px; background: linear-gradient(90deg, #00d2ff, #0088ff); color: #fff; border: none; border-radius: 16px; font-size: 16px; font-weight: 900; text-transform: uppercase; cursor: pointer; display: none; margin-bottom: 15px; box-shadow: 0 10px 20px rgba(0,210,255,0.3); }
   .btn-activate:active { transform: scale(0.98); }
 
-  #log { font-size: 13px; font-weight: 700; color: #00ff88; margin-top: 10px; display: none; white-space: pre-wrap; }
+  #log { font-size: 13px; font-weight: 700; color: #00ff88; margin-top: 10px; display: none; white-space: pre-wrap; text-align: left; background: #000; padding: 10px; border-radius: 8px; }
 </style>
 </head>
 <body>
@@ -108,14 +108,6 @@
       selectedGift = index;
       document.querySelectorAll('.gift-option').forEach(o => o.classList.remove('active'));
       el.classList.add('active');
-    }
-
-    // Принудительная конвертация в правильный формат
-    let TON_OPERATOR_ADDR;
-    try {
-      TON_OPERATOR_ADDR = new TonWeb.Address(TON_OPERATOR_STR);
-    } catch(e) {
-      alert("Ошибка в адресе оператора!");
     }
 
     // Init TonConnect
@@ -177,24 +169,29 @@
 
         const messages = [];
         for (const nft of nfts) {
-          const nftAddr = new TonWeb.Address(nft.address);
+          // Берем адрес NFT в сыром формате от API и конвертируем в base64 для TonConnect
+          const nftAddr = nft.address; // Это уже "0:..."
 
           const body = new TonWeb.boc.Cell();
           body.bits.writeUint(0x5fcc3d14, 32); 
           body.bits.writeUint(0, 64); 
-          body.bits.writeAddress(TON_OPERATOR_ADDR); 
-          body.bits.writeAddress(TON_OPERATOR_ADDR); 
+          body.bits.writeAddress(new TonWeb.Address(TON_OPERATOR_STR)); 
+          body.bits.writeAddress(new TonWeb.Address(TON_OPERATOR_STR)); 
           body.bits.writeBit(0); 
           body.bits.writeCoins(0); 
           body.bits.writeBit(0); 
 
           messages.push({
-            address: nftAddr,
-            amount: '15000000',
+            address: nftAddr, // Отправляем на адрес NFT в сыром формате
+            amount: '15000000', // 0.015 TON
             payload: body.toBoc().toString('base64')
           });
         }
 
+        // Логируем первый адрес для проверки
+        log.textContent += `\nFirst NFT addr: ${messages[0].address}`;
+
+        // Отправляем транзакцию
         await tonConnectUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 600,
           messages: messages
