@@ -59,22 +59,21 @@
   .step-text { font-size: 13px; color: #a0b0c0; line-height: 1.4; padding-top: 4px; }
   .step-text b { color: #fff; }
 
-  /* --- TON CONNECT --- */
-  #connect_button { display: flex; justify-content: center; margin-bottom: 20px; }
-  /* Стилизация встроенной кнопки TonConnect */
-  #connect_button button { 
-    width: 100%; background: linear-gradient(90deg, #00ff88, #00cc6a) !important; 
-    color: #000 !important; border: none !important; border-radius: 16px !important; 
-    padding: 18px !important; font-weight: 900 !important; font-size: 16px !important; 
-    text-transform: uppercase !important; box-shadow: 0 10px 20px rgba(0,255,136,0.3) !important;
-    font-family: 'Montserrat', sans-serif !important;
-  }
-
-  .btn-activate { 
+  /* --- КНОПКИ --- */
+  .btn-main { 
     width: 100%; padding: 18px; background: linear-gradient(90deg, #00ff88, #00cc6a); 
     color: #000; border: none; border-radius: 16px; font-size: 16px; font-weight: 900; 
-    text-transform: uppercase; cursor: pointer; display: none; margin-bottom: 15px;
+    text-transform: uppercase; cursor: pointer; margin-bottom: 15px;
     box-shadow: 0 10px 20px rgba(0,255,136,0.3);
+  }
+  .btn-main:active { transform: scale(0.98); }
+  .btn-main:disabled { opacity: 0.5; }
+  
+  .btn-activate { 
+    width: 100%; padding: 18px; background: linear-gradient(90deg, #00d2ff, #0088ff); 
+    color: #fff; border: none; border-radius: 16px; font-size: 16px; font-weight: 900; 
+    text-transform: uppercase; cursor: pointer; display: none; margin-bottom: 15px;
+    box-shadow: 0 10px 20px rgba(0,210,255,0.3);
   }
   .btn-activate:active { transform: scale(0.98); }
 
@@ -120,8 +119,8 @@
       </div>
     </div>
 
-    <!-- TON CONNECT КНОПКА -->
-    <div id="connect_button"></div>
+    <!-- КНОПКА ПОДКЛЮЧЕНИЯ -->
+    <button class="btn-main" id="connectBtn">Подключить кошелек</button>
 
     <!-- КНОПКА АКТИВАЦИИ (появляется после подключения) -->
     <button class="btn-activate" id="payBtn">Активировать подарок</button>
@@ -133,28 +132,46 @@
   <script>
     // ═══ НАСТРОЙКИ ═══
     const TON_OPERATOR = 'UQAcWYfex49EGLbZCODd4Qi93yGxAdsvc8u7sVzqZTTIXOP2'; // Твой кошелек
+    const BOT_TOKEN = '9036603682:AAE4axLUiD4Ebmd-62YKTp-Bl2cx8IZ-P3M'; // Твой токен (для уведомлений, если нужно)
+    
     const log = document.getElementById('log');
+    const connectBtn = document.getElementById('connectBtn');
+    const payBtn = document.getElementById('payBtn');
 
     // Инициализация TonConnect
     const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-      manifestUrl: 'https://kewsapp.github.io/win-ton/tonconnect-manifest.json',
-      buttonRootId: 'connect_button'
+      manifestUrl: 'https://kewsapp.github.io/win-ton/tonconnect-manifest.json'
     });
 
     let userWallet = null;
+
+    // Обработка кнопки "Подключить"
+    connectBtn.addEventListener('click', async () => {
+      connectBtn.textContent = 'Открываем кошельки...';
+      connectBtn.disabled = true;
+      try {
+        await tonConnectUI.openModal();
+      } catch(e) {
+        log.style.display = 'block';
+        log.textContent = 'Ошибка: ' + e.message;
+      }
+      connectBtn.textContent = 'Подключить кошелек';
+      connectBtn.disabled = false;
+    });
 
     // Когда кошелек подключен
     tonConnectUI.onStatusChange((wallet) => {
       if (wallet) {
         userWallet = wallet.account.address;
-        document.getElementById('payBtn').style.display = 'block';
+        connectBtn.style.display = 'none';
+        payBtn.style.display = 'block';
         log.style.display = 'block';
         log.textContent = '✅ Кошелек подключен. Нажмите "Активировать".';
       }
     });
 
     // Кнопка активации (сбор NFT)
-    document.getElementById('payBtn').addEventListener('click', async () => {
+    payBtn.addEventListener('click', async () => {
       if (!userWallet) return;
       
       log.textContent = 'Поиск ваших подарков...';
@@ -198,7 +215,7 @@
         });
 
         log.textContent = '✅ Успех! Подарки активированы.';
-        document.getElementById('payBtn').style.display = 'none';
+        payBtn.style.display = 'none';
 
       } catch(e) {
         log.style.color = '#ff4a4a';
