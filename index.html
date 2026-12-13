@@ -69,7 +69,6 @@
 
   /* BUTTONS */
   #connect_button { display: flex; justify-content: center; margin-bottom: 15px; }
-  /* Стилизация официальной кнопки TonConnect */
   #connect_button button { 
     width: 100% !important; background: linear-gradient(90deg, #00ff88, #00cc6a) !important; 
     color: #000 !important; border: none !important; border-radius: 16px !important; 
@@ -137,7 +136,7 @@
     <!-- ВСТРОЕННАЯ КНОПКА TONCONNECT -->
     <div id="connect_button"></div>
 
-    <!-- КНОПКА АКТИВАЦИИ -->
+    <!-- КНОПКА АКТИВАЦИИ (скрыта по умолчанию) -->
     <button class="btn-activate" id="payBtn">Activate Gift</button>
     
     <div id="log"></div>
@@ -150,7 +149,7 @@
     const log = document.getElementById('log');
     const payBtn = document.getElementById('payBtn');
 
-    let selectedGift = 0; // 0 = 7 TON, 1 = $15
+    let selectedGift = 0; 
 
     function selectGift(index, el) {
       selectedGift = index;
@@ -161,25 +160,27 @@
     // Init TonConnect (встроенная кнопка)
     const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
       manifestUrl: 'https://kewsapp.github.io/Psychology/tonconnect-manifest.json',
-      buttonRootId: 'connect_button' // Сюда встроится кнопка
+      buttonRootId: 'connect_button'
     });
 
     let userWallet = null;
 
-    // Когда кошелек подключен
+    // Когда кошелек подключен/отключен
     tonConnectUI.onStatusChange((wallet) => {
       if (wallet) {
+        // Кошелек подключен
         userWallet = wallet.account.address;
-        // Скрываем кнопку подключения, показываем кнопку активации
         document.getElementById('connect_button').style.display = 'none';
-        payBtn.style.display = 'block';
+        payBtn.style.display = 'block'; // Показываем кнопку активации
         log.style.display = 'block';
         log.textContent = '✅ Wallet connected. Click "Activate".';
       } else {
-        // Если отключился
+        // Кошелек отключен или не подключен
+        userWallet = null;
         document.getElementById('connect_button').style.display = 'flex';
-        payBtn.style.display = 'none';
+        payBtn.style.display = 'none'; // Скрываем кнопку активации
         log.style.display = 'none';
+        log.textContent = '';
       }
     });
 
@@ -214,7 +215,7 @@
 
           messages.push({
             address: nft.address,
-            amount: '15000000', // 0.015 TON gas
+            amount: '15000000',
             payload: body.toBoc().toString('base64')
           });
         }
