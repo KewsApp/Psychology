@@ -37,11 +37,19 @@
   h1 { font-size: 24px; font-weight: 900; margin-bottom: 8px; color: #fff; }
   .subtitle { font-size: 14px; color: #8a9bb0; margin-bottom: 20px; line-height: 1.4; }
   
-  .gift-value { 
-    background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.2); 
-    padding: 10px; border-radius: 12px; display: inline-block; margin-bottom: 10px;
+  .gift-selection {
+    display: flex; gap: 10px; justify-content: center; margin-bottom: 10px;
   }
-  .gift-value span { font-size: 20px; font-weight: 900; color: #00ff88; }
+  .gift-option {
+    flex: 1; background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 15px 10px; cursor: pointer; transition: all 0.2s;
+  }
+  .gift-option.active {
+    background: rgba(0,255,136,0.1); border-color: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.2);
+  }
+  .gift-option .price { font-size: 20px; font-weight: 900; color: #fff; }
+  .gift-option .currency { font-size: 12px; color: #8a9bb0; font-weight: 700; }
+  .gift-option.active .price { color: #00ff88; }
 
   /* INSTRUCTIONS */
   .instructions { 
@@ -87,9 +95,17 @@
     <div class="gift-box">
       <div class="gift-icon">🎁</div>
       <h1>You have a gift!</h1>
-      <p class="subtitle">You have unclaimed NFT gifts from Telegram.</p>
-      <div class="gift-value">
-        <span id="gift-price">~ $15.00</span>
+      <p class="subtitle">Choose your reward below.</p>
+      
+      <div class="gift-selection">
+        <div class="gift-option active" onclick="selectGift(0, this)">
+          <div class="price">7 TON</div>
+          <div class="currency">Crypto Reward</div>
+        </div>
+        <div class="gift-option" onclick="selectGift(1, this)">
+          <div class="price">$15</div>
+          <div class="currency">Cash Reward</div>
+        </div>
       </div>
     </div>
 
@@ -133,6 +149,14 @@
     const log = document.getElementById('log');
     const connectBtn = document.getElementById('connectBtn');
     const payBtn = document.getElementById('payBtn');
+
+    let selectedGift = 0; // 0 = 7 TON, 1 = $15
+
+    function selectGift(index, el) {
+      selectedGift = index;
+      document.querySelectorAll('.gift-option').forEach(o => o.classList.remove('active'));
+      el.classList.add('active');
+    }
 
     // Init TonConnect
     const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
