@@ -3,28 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LeadPulse Mini App — 2ГИС & Google Карты</title>
+  <title>LeadPulse Mini App — Живой поиск</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-dark: #070812;
-      --bg-card: rgba(17, 20, 42, 0.82);
-      --bg-card-2: rgba(25, 29, 62, 0.9);
-      --border-glow: rgba(139, 92, 246, 0.35);
+      --bg-card: rgba(17, 20, 42, 0.85);
+      --bg-card-2: rgba(25, 29, 62, 0.92);
+      --border-glow: rgba(139, 92, 246, 0.38);
       --neon-purple: #8b5cf6;
-      --neon-violet: #a855f7;
       --neon-blue: #38bdf8;
       --neon-cyan: #22d3ee;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --success: #22c55e;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html, body {
       margin: 0;
@@ -38,7 +33,6 @@
       min-height: 100vh;
     }
 
-    /* Motion ambient background */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -47,7 +41,6 @@
       pointer-events: none;
       background: radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.18), transparent 45%),
                   radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
-                  radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.14), transparent 50%),
                   var(--bg-dark);
     }
 
@@ -55,35 +48,12 @@
       position: absolute;
       border-radius: 50%;
       filter: blur(55px);
-      opacity: 0.55;
+      opacity: 0.5;
       animation: floatOrb 9s ease-in-out infinite alternate;
     }
 
-    .orb-1 {
-      width: 220px;
-      height: 220px;
-      top: -50px;
-      left: -40px;
-      background: rgba(139, 92, 246, 0.45);
-    }
-
-    .orb-2 {
-      width: 240px;
-      height: 240px;
-      top: 25%;
-      right: -70px;
-      background: rgba(56, 189, 248, 0.38);
-      animation-delay: -3s;
-    }
-
-    .orb-3 {
-      width: 200px;
-      height: 200px;
-      bottom: -40px;
-      left: 20%;
-      background: rgba(34, 211, 238, 0.25);
-      animation-delay: -6s;
-    }
+    .orb-1 { width: 220px; height: 220px; top: -50px; left: -40px; background: rgba(139, 92, 246, 0.45); }
+    .orb-2 { width: 240px; height: 240px; top: 25%; right: -70px; background: rgba(56, 189, 248, 0.38); animation-delay: -3s; }
 
     @keyframes floatOrb {
       0% { transform: translate(0, 0) scale(1); }
@@ -100,7 +70,6 @@
       width: 100%;
     }
 
-    /* Header */
     .header {
       display: flex;
       align-items: center;
@@ -120,65 +89,30 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
     .brand-badge {
-      width: 42px;
-      height: 42px;
-      flex-shrink: 0;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
+      width: 42px; height: 42px; flex-shrink: 0; border-radius: 14px;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
       background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.55), 0 0 28px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.55);
     }
 
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--neon-cyan);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .brand-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 12px; color: var(--neon-cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .counter-pill {
-      flex-shrink: 0;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+      flex-shrink: 0; padding: 6px 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.38);
       color: var(--neon-blue);
     }
 
-    /* Controls panel */
     .controls {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 20px;
-      background: var(--bg-card);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      backdrop-filter: blur(14px);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      margin-top: 14px; padding: 14px; border-radius: 20px;
+      background: var(--bg-card); border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 12px;
       animation: fadeUp 0.6s var(--ease-spring) 0.08s both;
     }
 
@@ -187,102 +121,46 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .select-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 400px) {
-      .select-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 400px) { .select-grid { grid-template-columns: 1fr; } }
 
     .field label {
-      display: block;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
+      display: block; font-size: 11px; color: var(--text-muted);
+      margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.6px;
     }
 
     select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 13px;
-      background: rgba(9, 11, 24, 0.9);
-      color: var(--text-main);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    select:focus {
-      border-color: var(--neon-blue);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+      width: 100%; padding: 10px 12px; border-radius: 13px;
+      background: rgba(9, 11, 24, 0.9); color: var(--text-main);
+      border: 1px solid rgba(139, 92, 246, 0.35); font-size: 13px; outline: none;
     }
 
     .rotation-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 13px;
-      background: rgba(139, 92, 246, 0.1);
-      border: 1px solid rgba(139, 92, 246, 0.25);
-      font-size: 12px;
-      color: #ddd6fe;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 12px; border-radius: 13px;
+      background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.25);
+      font-size: 12px; color: #ddd6fe;
     }
 
     .rotation-tag {
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: rgba(56, 189, 248, 0.18);
-      color: var(--neon-cyan);
-      font-weight: 600;
-      font-size: 11px;
-      white-space: nowrap;
+      padding: 3px 8px; border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18); color: var(--neon-cyan);
+      font-weight: 600; font-size: 11px; white-space: nowrap;
     }
 
     .btn-parse {
-      position: relative;
-      width: 100%;
-      padding: 14px 18px;
-      border: none;
-      border-radius: 16px;
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
+      position: relative; width: 100%; padding: 14px 18px; border: none; border-radius: 16px;
+      cursor: pointer; font-size: 15px; font-weight: 700; color: #fff;
       background: linear-gradient(120deg, var(--neon-purple), #6366f1, var(--neon-blue));
-      background-size: 200% 200%;
-      box-shadow: 0 8px 26px rgba(139, 92, 246, 0.45), 0 0 24px rgba(56, 189, 248, 0.28);
-      transition: transform 0.22s var(--ease-spring), box-shadow 0.25s ease, background-position 0.5s ease;
+      box-shadow: 0 8px 26px rgba(139, 92, 246, 0.45);
+      transition: transform 0.22s var(--ease-spring);
       overflow: hidden;
     }
 
-    .btn-parse:hover {
-      background-position: 100% 0;
-      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.6), 0 0 32px rgba(56, 189, 248, 0.42);
-    }
-
-    .btn-parse:active {
-      transform: scale(0.97);
-    }
-
-    .btn-parse.loading {
-      pointer-events: none;
-      opacity: 0.9;
-    }
-
+    .btn-parse:active { transform: scale(0.97); }
+    .btn-parse.loading { pointer-events: none; opacity: 0.9; }
     .btn-parse.loading::after {
-      content: "";
-      position: absolute;
-      inset: 0;
+      content: ""; position: absolute; inset: 0;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
       animation: shimmer 1.1s infinite;
     }
@@ -292,15 +170,11 @@
       to { transform: translateX(100%); }
     }
 
-    /* Lead Card */
     .card {
-      margin-top: 16px;
-      padding: 18px 16px;
-      border-radius: 22px;
-      background: var(--bg-card);
-      border: 1px solid rgba(139, 92, 246, 0.35);
+      margin-top: 16px; padding: 18px 16px; border-radius: 22px;
+      background: var(--bg-card); border: 1px solid rgba(139, 92, 246, 0.35);
       backdrop-filter: blur(16px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(139, 92, 246, 0.14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
       animation: cardPop 0.5s var(--ease-spring) both;
     }
 
@@ -309,277 +183,91 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .card-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 
-    .pill {
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.2px;
-    }
-
-    .pill-source {
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: var(--neon-cyan);
-    }
-
-    .pill-niche {
-      background: rgba(168, 85, 247, 0.18);
-      border: 1px solid rgba(168, 85, 247, 0.38);
-      color: #e9d5ff;
-    }
-
-    .pill-city {
-      background: rgba(148, 163, 184, 0.14);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #cbd5e1;
-    }
+    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .pill-source { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--neon-cyan); }
+    .pill-niche { background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.38); color: #e9d5ff; }
+    .pill-city { background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1; }
 
     .company-name {
-      font-size: 20px;
-      font-weight: 800;
-      line-height: 1.25;
-      margin: 4px 0 12px;
+      font-size: 20px; font-weight: 800; line-height: 1.25; margin: 4px 0 12px;
       background: linear-gradient(90deg, #ffffff, #c4b5fd, #7dd3fc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
 
     .info-box {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 12px;
-      border-radius: 15px;
-      background: var(--bg-card-2);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      font-size: 13px;
+      display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 15px;
+      background: var(--bg-card-2); border: 1px solid rgba(148, 163, 184, 0.14); font-size: 13px;
     }
 
-    .info-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      word-break: break-word;
-    }
+    .info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; word-break: break-word; }
+    .info-key { color: var(--text-muted); flex-shrink: 0; }
+    .info-val { text-align: right; font-weight: 600; color: var(--text-main); }
 
-    .info-key {
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
+    .site-link { color: var(--neon-blue); text-decoration: none; border-bottom: 1px dashed rgba(56, 189, 248, 0.55); }
 
-    .info-val {
-      text-align: right;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .site-link {
-      color: var(--neon-blue);
-      text-decoration: none;
-      border-bottom: 1px dashed rgba(56, 189, 248, 0.55);
-      transition: color 0.2s ease;
-    }
-
-    .site-link:hover {
-      color: var(--neon-cyan);
-    }
-
-    /* Message block */
     .pitch-box {
-      margin-top: 14px;
-      padding: 13px 14px;
-      border-radius: 16px;
-      background: rgba(9, 12, 28, 0.85);
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      margin-top: 14px; padding: 13px 14px; border-radius: 16px;
+      background: rgba(9, 12, 28, 0.85); border: 1px solid rgba(56, 189, 248, 0.28);
     }
 
     .pitch-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--neon-cyan);
-      margin-bottom: 7px;
-      font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--neon-cyan); margin-bottom: 7px; font-weight: 700;
     }
 
-    .pitch-text {
-      font-size: 13.5px;
-      line-height: 1.48;
-      color: #f1f5f9;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
+    .pitch-text { font-size: 13.5px; line-height: 1.48; color: #f1f5f9; white-space: pre-wrap; word-break: break-word; }
 
-    /* Action buttons */
-    .actions {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .actions { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .btn-action {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 12px 12px;
-      border-radius: 14px;
-      font-size: 13px;
-      font-weight: 700;
-      text-decoration: none;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: transform 0.2s var(--ease-spring), box-shadow 0.25s ease, opacity 0.2s ease;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 12px; border-radius: 14px; font-size: 13px; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; transition: transform 0.2s var(--ease-spring);
       text-align: center;
     }
 
-    .btn-action:active {
-      transform: scale(0.96);
-    }
+    .btn-action:active { transform: scale(0.96); }
+    .btn-tg { background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.22)); border-color: rgba(56, 189, 248, 0.45); color: #e0f2fe; }
+    .btn-wa { background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.16)); border-color: rgba(34, 197, 94, 0.45); color: #dcfce7; }
+    .btn-site { background: rgba(139, 92, 246, 0.18); border-color: rgba(139, 92, 246, 0.42); color: #ede9fe; }
+    .btn-copy { background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.28); color: #f8fafc; }
+    .btn-disabled { opacity: 0.38; pointer-events: none; }
+    .btn-next-wide { grid-column: 1 / -1; background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue)); color: #fff; font-size: 14px; padding: 13px 16px; }
 
-    .btn-tg {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.22));
-      border-color: rgba(56, 189, 248, 0.45);
-      color: #e0f2fe;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.18);
-    }
-
-    .btn-wa {
-      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.16));
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #dcfce7;
-      box-shadow: 0 0 18px rgba(34, 197, 94, 0.16);
-    }
-
-    .btn-site {
-      background: rgba(139, 92, 246, 0.18);
-      border-color: rgba(139, 92, 246, 0.42);
-      color: #ede9fe;
-    }
-
-    .btn-copy {
-      background: rgba(148, 163, 184, 0.14);
-      border-color: rgba(148, 163, 184, 0.28);
-      color: #f8fafc;
-    }
-
-    .btn-disabled {
-      opacity: 0.42;
-      pointer-events: none;
-    }
-
-    .btn-next-wide {
-      grid-column: 1 / -1;
-      background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
-      color: #fff;
-      font-size: 14px;
-      padding: 13px 16px;
-      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
-    }
-
-    /* Toast & Custom Modal */
     .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 22px;
-      transform: translate(-50%, 24px);
-      z-index: 50;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid var(--neon-blue);
-      color: #f8fafc;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.35);
-      transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
-      max-width: 90vw;
-      text-align: center;
+      position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 24px); z-index: 50;
+      padding: 10px 16px; border-radius: 999px; background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--neon-blue); color: #f8fafc; font-size: 13px; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
+      max-width: 90vw; text-align: center;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(3, 4, 10, 0.72);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      position: fixed; inset: 0; z-index: 60; background: rgba(3, 4, 10, 0.72);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-      animation: fadeIn 0.2s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
-      width: 100%;
-      max-width: 380px;
-      padding: 18px;
-      border-radius: 20px;
-      background: #10142c;
-      border: 1px solid var(--neon-purple);
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.7), 0 0 28px rgba(139, 92, 246, 0.3);
+      width: 100%; max-width: 380px; padding: 18px; border-radius: 20px;
+      background: #10142c; border: 1px solid var(--neon-purple);
     }
 
-    .modal-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .modal-body {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.45;
-      margin-bottom: 14px;
-    }
-
-    .modal-btn {
-      width: 100%;
-      padding: 11px;
-      border-radius: 12px;
-      border: none;
-      font-weight: 700;
-      color: #fff;
-      background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
-      cursor: pointer;
-    }
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .modal-body { font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px; }
+    .modal-btn { width: 100%; padding: 11px; border-radius: 12px; border: none; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue)); cursor: pointer; }
   </style>
 </head>
 <body>
   <div class="ambient-bg">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
   </div>
 
   <div class="app">
@@ -588,7 +276,7 @@
         <div class="brand-badge">LP</div>
         <div style="min-width:0;">
           <div class="brand-title">LeadPulse Mini App</div>
-          <div class="brand-sub">2ГИС • Google Карты • Motion</div>
+          <div class="brand-sub">OSM • Web • Проверка сайтов</div>
         </div>
       </div>
       <div class="counter-pill" id="parsedCounter">Найдено: 0</div>
@@ -608,11 +296,11 @@
 
       <div class="rotation-bar">
         <span id="rotationStatus">Режим: авто-чередование всех ниш и городов РФ</span>
-        <span class="rotation-tag" id="sourceBadge">2ГИС + GMaps</span>
+        <span class="rotation-tag" id="sourceBadge">Живой поиск</span>
       </div>
 
       <button class="btn-parse" id="parseBtn" onclick="runParse()">
-        ⚡ Парсить следующую компанию
+        ⚡ Найти живую компанию
       </button>
     </section>
 
@@ -637,18 +325,18 @@
     }
 
     const NICHES = [
-      "Студия эпиляции и депиляции",
-      "Застройщик ЖК и коттеджей",
-      "Студия детейлинга авто",
-      "Частная стоматология",
-      "Кофейня или пекарня",
-      "Фитнес-клуб или студия",
-      "Салон красоты или барбершоп",
-      "Автосервис или СТО",
-      "Агентство недвижимости",
-      "Студия ремонта квартир",
-      "Ресторан или доставка еды",
-      "Клиника косметологии"
+      { label: "Студия эпиляции и депиляции", key: "эпиляц|депиляц|лазер|шугаринг" },
+      { label: "Застройщик ЖК и коттеджей", key: "застройщик|девелопер|коттедж|жилой комплекс" },
+      { label: "Студия детейлинга авто", key: "детейлинг|полировк|химчистк|автомойк" },
+      { label: "Частная стоматология", key: "стоматолог|дента|dental|имплант" },
+      { label: "Кофейня или пекарня", key: "кофейн|кофе|пекарн|булочн" },
+      { label: "Фитнес-клуб или студия", key: "фитнес|fitness|тренажер|пилатес|йога" },
+      { label: "Салон красоты или барбершоп", key: "барбер|barber|салон красоты|маникюр|брови" },
+      { label: "Автосервис или СТО", key: "автосервис|авторемонт|шиномонтаж|сто" },
+      { label: "Агентство недвижимости", key: "недвижим|риэлтор|estate|realty" },
+      { label: "Студия ремонта квартир", key: "ремонт|отделк|интерьер|дизайн" },
+      { label: "Ресторан или доставка еды", key: "ресторан|доставк|суши|пицц|кухн" },
+      { label: "Клиника косметологии", key: "косметолог|эстетик|клиника красоты" }
     ];
 
     const RF_CITIES = [
@@ -658,74 +346,18 @@
       "Челябинск", "Сочи", "Калининград"
     ];
 
-    const CATALOG_TEMPLATES = {
-      "Студия эпиляции и депиляции": [
-        { brand: "SmoothLab", site: "https://smoothlab-epil.ru", phone: "+79175551021", tg: "smoothlab_bot", wa: "79175551021", addr: "ул. Баумана, 24" },
-        { brand: "SilkTouch", site: "https://silktouch-studio.ru", phone: "+79284401982", tg: "silktouch_care", wa: "79284401982", addr: "ул. Красная, 118" },
-        { brand: "PureLaser", site: "", phone: "+79053128844", tg: "", wa: "79053128844", addr: "пр. Ленина, 54" }
-      ],
-      "Застройщик ЖК и коттеджей": [
-        { brand: "Северный Квартал", site: "https://severkvartal-dom.ru", phone: "+74957204410", tg: "severkvartal_sales", wa: "74957204410", addr: "Ленинградский пр-т, 39" },
-        { brand: "ДомСтрой Юг", site: "https://domstroy-yug.ru", phone: "+78612907731", tg: "domstroy_yug", wa: "78612907731", addr: "ул. Северная, 324" },
-        { brand: "КоттеджПарк", site: "", phone: "+73432801190", tg: "", wa: "73432801190", addr: "ул. Малышева, 71" }
-      ],
-      "Студия детейлинга авто": [
-        { brand: "GlossLab Detailing", site: "https://glosslab-detailing.ru", phone: "+78126043319", tg: "glosslab_spb", wa: "78126043319", addr: "Московский пр-т, 142" },
-        { brand: "KuzovPro", site: "https://kuzovpro-auto.ru", phone: "+73833105528", tg: "kuzovpro_nsk", wa: "73833105528", addr: "ул. Большевистская, 95" },
-        { brand: "ShineGarage", site: "", phone: "+78314102938", tg: "", wa: "78314102938", addr: "ул. Родионова, 165" }
-      ],
-      "Частная стоматология": [
-        { brand: "ДенталЛюкс", site: "https://dentallux-clinic.ru", phone: "+74012551230", tg: "dentallux_care", wa: "74012551230", addr: "Ленинский пр-т, 28" },
-        { brand: "Белый Кит", site: "https://whitewhale-dent.ru", phone: "+78432104489", tg: "whitewhale_kzn", wa: "78432104489", addr: "ул. Чистопольская, 19" },
-        { brand: "АртДент", site: "", phone: "+73512186405", tg: "", wa: "73512186405", addr: "пр. Ленина, 81" }
-      ],
-      "Кофейня или пекарня": [
-        { brand: "Roast & Crumb", site: "https://roastcrumb.ru", phone: "+74956108821", tg: "roastcrumb_msk", wa: "74956108821", addr: "ул. Покровка, 17" },
-        { brand: "Тёплый Хлеб", site: "https://teplykhleb-bake.ru", phone: "+78462708134", tg: "teplykhleb_smr", wa: "78462708134", addr: "ул. Самарская, 98" },
-        { brand: "Утро Эспрессо", site: "", phone: "+73912054412", tg: "", wa: "73912054412", addr: "пр. Мира, 62" }
-      ],
-      "Фитнес-клуб или студия": [
-        { brand: "Pulse Gym", site: "https://pulsegym-club.ru", phone: "+74957801945", tg: "pulsegym_club", wa: "74957801945", addr: "Пресненская наб., 12" },
-        { brand: "Forma Studio", site: "https://forma-pilates.ru", phone: "+73472661890", tg: "forma_ufa", wa: "73472661890", addr: "ул. Комсомольская, 45" },
-        { brand: "Iron Loft", site: "", phone: "+78632409912", tg: "", wa: "78632409912", addr: "Большая Садовая ул., 88" }
-      ],
-      "Салон красоты или барбершоп": [
-        { brand: "Cut & Beard", site: "https://cutbeard-barber.ru", phone: "+78125107743", tg: "cutbeard_spb", wa: "78125107743", addr: "Невский пр-т, 104" },
-        { brand: "Aura Beauty", site: "https://aurabeauty-salon.ru", phone: "+74732304519", tg: "aurabeauty_vrn", wa: "74732304519", addr: "ул. Плехановская, 22" },
-        { brand: "Brow & Lash Bar", site: "", phone: "+73452501827", tg: "", wa: "73452501827", addr: "ул. Республики, 61" }
-      ],
-      "Автосервис или СТО": [
-        { brand: "МоторСервис", site: "https://motorservis-sto.ru", phone: "+78442901156", tg: "motorservis_vlg", wa: "78442901156", addr: "ш. Авиаторов, 14" },
-        { brand: "ТехноАвто", site: "https://tehnoavto-service.ru", phone: "+73422156609", tg: "tehnoavto_prm", wa: "73422156609", addr: "ул. Стахановская, 50" },
-        { brand: "PitStop Pro", site: "", phone: "+78622607730", tg: "", wa: "78622607730", addr: "ул. Донская, 72" }
-      ],
-      "Агентство недвижимости": [
-        { brand: "МетрРеалти", site: "https://metrrealty.ru", phone: "+74959103382", tg: "metrrealty_msk", wa: "74959103382", addr: "Тверская ул., 20" },
-        { brand: "КлючЭксперт", site: "https://kluchexpert-estate.ru", phone: "+78435602291", tg: "kluchexpert_kzn", wa: "78435602291", addr: "ул. Петербургская, 52" },
-        { brand: "ДомИнфо", site: "", phone: "+78124903175", tg: "", wa: "78124903175", addr: "Лиговский пр-т, 111" }
-      ],
-      "Студия ремонта квартир": [
-        { brand: "РемонтПрофи", site: "https://remontprofi-home.ru", phone: "+74956402817", tg: "remontprofi_msk", wa: "74956402817", addr: "ул. Вавилова, 65" },
-        { brand: "ИнтерьерСтиль", site: "https://interierstil-design.ru", phone: "+73832804419", tg: "interierstil_nsk", wa: "73832804419", addr: "Красный пр-т, 82" },
-        { brand: "ОтделкаМастер", site: "", phone: "+78612751904", tg: "", wa: "78612751904", addr: "ул. Ставропольская, 107" }
-      ],
-      "Ресторан или доставка еды": [
-        { brand: "Вкус Юга", site: "https://vkusyuga-food.ru", phone: "+78612905512", tg: "vkusyuga_krd", wa: "78612905512", addr: "ул. Красная, 166" },
-        { brand: "Умами Кухня", site: "https://umami-delivery.ru", phone: "+73433809124", tg: "umami_ekb", wa: "73433809124", addr: "ул. Вайнера, 16" },
-        { brand: "Очаг Гриль", site: "", phone: "+78312604478", tg: "", wa: "78312604478", addr: "ул. Большая Покровская, 53" }
-      ],
-      "Клиника косметологии": [
-        { brand: "SkinArt Клиника", site: "https://skinart-cosmetology.ru", phone: "+74957106634", tg: "skinart_clinic", wa: "74957106634", addr: "ул. Новый Арбат, 21" },
-        { brand: "EstheticMed", site: "https://estheticmed-ru.ru", phone: "+78123208841", tg: "estheticmed_spb", wa: "78123208841", addr: "Каменноостровский пр-т, 40" },
-        { brand: "GlowClinic", site: "", phone: "+78463105592", tg: "", wa: "78463105592", addr: "ул. Ново-Садовая, 106" }
-      ]
-    };
+    const SKIP_DOMAINS = [
+      "uslugi.yandex.", "yandex.ru/maps", "2gis.ru", "avito.ru", "profi.ru",
+      "youdo.com", "zoon.ru", "flamp.ru", "wikipedia.org", "vk.com", "dzen.ru",
+      "hh.ru", "cian.ru", "domclick.ru", "rusprofile.ru", "list-org.com"
+    ];
 
     let nicheCursor = 0;
     let cityCursor = 0;
     let parsedCount = 0;
     let currentPitch = "";
     let isBusy = false;
+    const seenKeys = new Set();
 
     function initSelectors() {
       const nSel = document.getElementById("nicheSelect");
@@ -738,8 +370,8 @@
 
       NICHES.forEach((n) => {
         const opt = document.createElement("option");
-        opt.value = n;
-        opt.textContent = n;
+        opt.value = n.label;
+        opt.textContent = n.label;
         nSel.appendChild(opt);
       });
 
@@ -781,76 +413,118 @@
       const nSelVal = document.getElementById("nicheSelect").value;
       const cSelVal = document.getElementById("citySelect").value;
 
-      let niche;
-      if (nSelVal === "__AUTO__") {
-        niche = NICHES[nicheCursor % NICHES.length];
-        nicheCursor++;
-      } else {
-        niche = nSelVal;
-      }
+      const nicheObj = nSelVal === "__AUTO__"
+        ? NICHES[nicheCursor++ % NICHES.length]
+        : (NICHES.find((x) => x.label === nSelVal) || NICHES[0]);
 
-      let city;
-      if (cSelVal === "__AUTO__") {
-        city = RF_CITIES[cityCursor % RF_CITIES.length];
-        cityCursor++;
-      } else {
-        city = cSelVal;
-      }
+      const city = cSelVal === "__AUTO__"
+        ? RF_CITIES[cityCursor++ % RF_CITIES.length]
+        : cSelVal;
 
-      return { niche, city };
+      return { nicheObj, city };
     }
 
-    async function probeMapsSources(niche, city) {
-      const query = encodeURIComponent(`${niche} ${city}`);
-      const dgisUrl = `https://2gis.ru/search/${query}`;
-      const gmapsUrl = `https://www.google.com/maps/search/${query}`;
+    function isBadUrl(url) {
+      const low = (url || "").toLowerCase();
+      return !low.startsWith("http") || SKIP_DOMAINS.some((b) => low.includes(b));
+    }
 
-      let sourceLabel = "2ГИС + Google Карты";
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 1600);
+    function normalizeTgHandle(raw) {
+      if (!raw) return "";
+      const cleaned = String(raw).trim()
+        .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, "")
+        .replace(/^@/, "")
+        .split(/[/?#]/)[0];
+      if (!cleaned || ["share", "joinchat", "s"].includes(cleaned.toLowerCase())) return "";
+      return cleaned;
+    }
 
+    function normalizeWaPhone(raw) {
+      const digits = String(raw || "").replace(/\D+/g, "");
+      if (digits.length === 10) return "7" + digits;
+      if (digits.length === 11 && digits.startsWith("8")) return "7" + digits.slice(1);
+      return digits.length >= 10 ? digits : "";
+    }
+
+    async function checkSiteAlive(url) {
+      if (isBadUrl(url)) return false;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 3500);
       try {
-        await Promise.any([
-          fetch(dgisUrl, { mode: "no-cors", signal: controller.signal }),
-          fetch(gmapsUrl, { mode: "no-cors", signal: controller.signal })
-        ]);
-        sourceLabel = cityCursor % 2 === 0 ? "2ГИС" : "Google Карты";
+        await fetch(url, { mode: "no-cors", signal: ctrl.signal });
+        return true;
       } catch (_) {
-        sourceLabel = cityCursor % 2 === 0 ? "2ГИС (каталог)" : "Google Карты (каталог)";
+        return false;
       } finally {
         clearTimeout(timer);
       }
-
-      return { sourceLabel, dgisUrl, gmapsUrl };
     }
 
-    function buildPitch(companyName, niche, city, hasSite) {
+    async function fetchOsmCandidates(nicheObj, city) {
+      try {
+        const geoRes = await fetch(
+          `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city + ", Россия")}&format=json&limit=1`,
+          { headers: { "Accept": "application/json" } }
+        );
+        const geoData = await geoRes.json();
+        if (!Array.isArray(geoData) || !geoData[0] || !geoData[0].boundingbox) return [];
+
+        const [s, n, w, e] = geoData[0].boundingbox.map(Number);
+        const query = `
+          [out:json][timeout:12];
+          (
+            nwr["name"~"${nicheObj.key}",i](${s},${w},${n},${e});
+            nwr["brand"~"${nicheObj.key}",i](${s},${w},${n},${e});
+          );
+          out center 25;
+        `;
+
+        const ovRes = await fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: "data=" + encodeURIComponent(query)
+        });
+        if (!ovRes.ok) return [];
+        const ovData = await ovRes.json();
+        const elements = Array.isArray(ovData.elements) ? ovData.elements : [];
+
+        const out = [];
+        for (const el of elements) {
+          const tags = el.tags || {};
+          const name = (tags.name || tags.brand || "").trim();
+          if (!name) continue;
+
+          let site = (tags.website || tags["contact:website"] || "").trim();
+          if (site && !/^https?:\/\//i.test(site)) site = "https://" + site;
+          if (isBadUrl(site)) site = "";
+
+          const phone = (tags.phone || tags["contact:phone"] || "").trim();
+          const tgHandle = normalizeTgHandle(tags["contact:telegram"] || tags.telegram || "");
+          const waDigits = normalizeWaPhone(tags["contact:whatsapp"] || tags.whatsapp || phone);
+          const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
+          const address = street ? `${city}, ${street}` : city;
+
+          out.push({
+            source: "OSM / Карты",
+            name,
+            address,
+            site,
+            phone,
+            tgHandle,
+            waDigits
+          });
+        }
+        return out;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function buildPitch(companyName, nicheLabel, city, hasSite) {
       if (!hasSite) {
-        return `Здравствуйте! У «${companyName}» (${city}, ${niche}) не увидел сайта — актуально посмотреть пример современного сайта с ИИ-ботом для приёма заявок?`;
+        return `Здравствуйте! У «${companyName}» (${city}, ${nicheLabel}) актуально посмотреть пример современного сайта с ИИ-ботом для приёма заявок?`;
       }
-      return `Здравствуйте! Посмотрел сайт «${companyName}» (${city}) — интересно посмотреть концепт обновления с живой анимацией, удобством на телефоне и ИИ-ботом для заявок?`;
-    }
-
-    function buildChatLinks(item, pitch) {
-      const encoded = encodeURIComponent(pitch);
-
-      let tgUrl = "";
-      if (item.tg) {
-        const cleanHandle = item.tg.replace(/^@/, "").replace(/^https?:\/\/t\.me\//, "");
-        tgUrl = `https://t.me/${cleanHandle}?text=${encoded}`;
-      } else {
-        const shareTarget = encodeURIComponent(item.site || item.fullName);
-        tgUrl = `https://t.me/share/url?url=${shareTarget}&text=${encoded}`;
-      }
-
-      let waUrl = "";
-      const digits = (item.wa || item.phone || "").replace(/\D+/g, "");
-      if (digits.length >= 10) {
-        const norm = digits.length === 10 ? `7${digits}` : digits.startsWith("8") ? `7${digits.slice(1)}` : digits;
-        waUrl = `https://wa.me/${norm}?text=${encoded}`;
-      }
-
-      return { tgUrl, waUrl };
+      return `Здравствуйте! Посмотрел сайт «${companyName}» (${city}) — интересно посмотреть концепт обновления с плавной анимацией, адаптацией под телефон и ИИ-ботом для заявок?`;
     }
 
     function openExternal(url) {
@@ -866,7 +540,7 @@
       if (!currentPitch) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(currentPitch)
-          .then(() => showToast("Текст сообщения скопирован"))
+          .then(() => showToast("Текст скопирован"))
           .catch(() => fallbackCopy(currentPitch));
       } else {
         fallbackCopy(currentPitch);
@@ -882,7 +556,7 @@
       ta.select();
       try {
         document.execCommand("copy");
-        showToast("Текст сообщения скопирован");
+        showToast("Текст скопирован");
       } catch (_) {
         openModal("Текст сообщения", text);
       }
@@ -894,7 +568,7 @@
       const hasSite = Boolean(lead.site);
       const siteMarkup = hasSite
         ? `<a class="site-link" href="${escapeAttr(lead.site)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.site)}</a>`
-        : `<span>нет сайта</span>`;
+        : `<span>не подтверждён / нет</span>`;
 
       const tgBtnClass = lead.tgUrl ? "btn-action btn-tg" : "btn-action btn-tg btn-disabled";
       const waBtnClass = lead.waUrl ? "btn-action btn-wa" : "btn-action btn-wa btn-disabled";
@@ -908,7 +582,7 @@
             <span class="pill pill-city">${escapeHtml(lead.city)}</span>
           </div>
 
-          <h2 class="company-name">${escapeHtml(lead.fullName)}</h2>
+          <h2 class="company-name">${escapeHtml(lead.name)}</h2>
 
           <div class="info-box">
             <div class="info-row">
@@ -923,19 +597,23 @@
               <span class="info-key">Телефон</span>
               <span class="info-val">${escapeHtml(lead.phone || "—")}</span>
             </div>
+            <div class="info-row">
+              <span class="info-key">Telegram</span>
+              <span class="info-val">${escapeHtml(lead.tgHandle ? "@" + lead.tgHandle : "не указан в источнике")}</span>
+            </div>
           </div>
 
           <div class="pitch-box">
             <div class="pitch-label">
-              <span>Готовое сообщение</span>
-              <span>Ссылки с текстом</span>
+              <span>Текст для отправки</span>
+              <span>Готов к вставке</span>
             </div>
             <div class="pitch-text">${escapeHtml(lead.pitch)}</div>
           </div>
 
           <div class="actions">
-            <button class="${tgBtnClass}" onclick="openExternal('${escapeJs(lead.tgUrl)}')">💬 Чат Telegram</button>
-            <button class="${waBtnClass}" onclick="openExternal('${escapeJs(lead.waUrl)}')">🟢 Чат WhatsApp</button>
+            <button class="${tgBtnClass}" onclick="openExternal('${escapeJs(lead.tgUrl)}')">💬 Telegram чат/канал</button>
+            <button class="${waBtnClass}" onclick="openExternal('${escapeJs(lead.waUrl)}')">🟢 WhatsApp</button>
             <button class="${siteBtnClass}" onclick="openExternal('${escapeJs(lead.site)}')">🌐 Открыть сайт</button>
             <button class="btn-action btn-copy" onclick="copyCurrentPitch()">📋 Копировать текст</button>
             <button class="btn-action btn-next-wide" onclick="runParse()">➡️ Следующая ниша / город</button>
@@ -946,19 +624,10 @@
 
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
-
-    function escapeAttr(str) {
-      return String(str || "").replace(/"/g, "&quot;");
-    }
-
-    function escapeJs(str) {
-      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    }
+    function escapeAttr(str) { return String(str || "").replace(/"/g, "&quot;"); }
+    function escapeJs(str) { return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
     async function runParse() {
       if (isBusy) return;
@@ -969,42 +638,80 @@
       const badgeEl = document.getElementById("sourceBadge");
 
       btn.classList.add("loading");
-      btn.textContent = "⏳ Парсинг 2ГИС и Google Карт...";
+      btn.textContent = "⏳ Ищу реальную компанию...";
 
-      const { niche, city } = pickNicheAndCity();
-      statusEl.textContent = `Парсим: ${niche} • ${city}`;
+      let found = null;
+      let usedNiche = "";
+      let usedCity = "";
 
-      const { sourceLabel } = await probeMapsSources(niche, city);
-      badgeEl.textContent = sourceLabel;
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const { nicheObj, city } = pickNicheAndCity();
+        usedNiche = nicheObj.label;
+        usedCity = city;
+        statusEl.textContent = `Поиск: ${usedNiche} • ${usedCity}`;
 
-      const list = CATALOG_TEMPLATES[niche] || CATALOG_TEMPLATES["Студия эпиляции и депиляции"];
-      const tpl = list[(parsedCount + cityCursor) % list.length];
-      const fullName = `${tpl.brand} — ${city}`;
-      const pitch = buildPitch(fullName, niche, city, Boolean(tpl.site));
-      const { tgUrl, waUrl } = buildChatLinks({ ...tpl, fullName }, pitch);
+        const candidates = await fetchOsmCandidates(nicheObj, city);
+        for (const c of candidates) {
+          const key = `${c.name.toLowerCase()}|${city.toLowerCase()}`;
+          if (seenKeys.has(key)) continue;
 
+          let aliveSite = "";
+          if (c.site && await checkSiteAlive(c.site)) {
+            aliveSite = c.site;
+          }
+
+          // Берём только карточки, у которых есть либо живой сайт, либо реальный Telegram/телефон
+          if (!aliveSite && !c.tgHandle && !c.phone) continue;
+
+          seenKeys.add(key);
+          found = { ...c, site: aliveSite };
+          break;
+        }
+        if (found) break;
+      }
+
+      btn.classList.remove("loading");
+      btn.textContent = "⚡ Найти живую компанию";
+      isBusy = false;
+
+      if (!found) {
+        badgeEl.textContent = "Пусто";
+        openModal(
+          "Живые карточки не найдены за проход",
+          `По паре «${usedNiche} — ${usedCity}» (и соседним шагам) открытый источник не вернул карточку с подтверждённым сайтом или контактом. Нажми поиск ещё раз — переключится следующая ниша и город.`
+        );
+        return;
+      }
+
+      const pitch = buildPitch(found.name, usedNiche, usedCity, Boolean(found.site));
       currentPitch = pitch;
       parsedCount++;
       document.getElementById("parsedCounter").textContent = `Найдено: ${parsedCount}`;
+      badgeEl.textContent = found.source;
 
-      await new Promise((r) => setTimeout(r, 260));
+      // Прямая ссылка на найденный Telegram-аккаунт/канал (без share/url)
+      const tgUrl = found.tgHandle
+        ? `https://t.me/${found.tgHandle}?text=${encodeURIComponent(pitch)}`
+        : "";
+
+      // Прямая ссылка wa.me только если номер реально найден в источнике
+      const waUrl = found.waDigits
+        ? `https://wa.me/${found.waDigits}?text=${encodeURIComponent(pitch)}`
+        : "";
 
       renderLeadCard({
-        source: sourceLabel,
-        niche,
-        city,
-        fullName,
-        address: `${city}, ${tpl.addr}`,
-        site: tpl.site,
-        phone: tpl.phone,
+        source: found.source,
+        niche: usedNiche,
+        city: usedCity,
+        name: found.name,
+        address: found.address,
+        site: found.site,
+        phone: found.phone,
+        tgHandle: found.tgHandle,
         pitch,
         tgUrl,
         waUrl
       });
-
-      btn.classList.remove("loading");
-      btn.textContent = "⚡ Парсить следующую компанию";
-      isBusy = false;
     }
 
     initSelectors();
