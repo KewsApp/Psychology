@@ -835,7 +835,7 @@
       tgApp.expand();
     }
 
-    const STORAGE_KEY = "leadpulse_dedup_v1";
+    const STORAGE_KEY = "leadpulse_github_v1";
 
     const OVERPASS_MIRRORS = [
       "https://overpass-api.de/api/interpreter",
@@ -956,6 +956,7 @@
     };
 
     let currentPitch = "";
+    let currentLead = null;
     let isBusy = false;
 
     function loadState() {
@@ -1224,18 +1225,21 @@
       const mainHtml = await fetchHtmlViaProxy(siteUrl);
       if (mainHtml) {
         let info = parseHtmlContacts(mainHtml);
-        if (!info.waDigits || !info.tgHandle) {
+        if (!info.waDigits || !info.tgHandle || !info.email) {
           try {
             const origin = new URL(siteUrl).origin;
-            const contactsHtml = await fetchHtmlViaProxy(`${origin}/contacts`);
-            if (contactsHtml) {
-              const extra = parseHtmlContacts(contactsHtml);
-              info = {
-                phone: info.phone || extra.phone,
-                waDigits: info.waDigits || extra.waDigits,
-                tgHandle: info.tgHandle || extra.tgHandle,
-                email: info.email || extra.email
-              };
+            for (const path of ["/contacts", "/contact"]) {
+              const contactsHtml = await fetchHtmlViaProxy(`${origin}${path}`);
+              if (contactsHtml) {
+                const extra = parseHtmlContacts(contactsHtml);
+                info = {
+                  phone: info.phone || extra.phone,
+                  waDigits: info.waDigits || extra.waDigits,
+                  tgHandle: info.tgHandle || extra.tgHandle,
+                  email: info.email || extra.email
+                };
+                if (info.waDigits && info.tgHandle && info.email) break;
+              }
             }
           } catch (_) {}
         }
@@ -1343,7 +1347,6 @@
         if (!seenSet.has(buildUniqueKey(candidate))) return candidate;
       }
 
-      // Ищем по другим нишам среди ещё не показанных компаний
       for (const nObj of NICHES) {
         for (const seed of (SITE_SEEDS[nObj.label] || [])) {
           const candidate = {
@@ -1380,8 +1383,7 @@
       const tgUrl = item.tgHandle ? `https://t.me/${item.tgHandle}?text=${encoded}` : "";
       const waUrl = item.waDigits ? `https://wa.me/${item.waDigits}?text=${encoded}` : "";
       const mailUrl = item.email ? `mailto:${item.email}?subject=${subject}&body=${encoded}` : "";
-      const searchUrl = `https://t.me/share/url?url=${encodeURIComponent(item.site || "")}&text=${encodeURIComponent(`${item.brand || item.name} ${item.city} telegram whatsapp`)}`;
-      return { tgUrl, waUrl, mailUrl, searchUrl };
+      return { tgUrl, waUrl, mailUrl };
     }
 
     function openExternal(url) {
@@ -1409,6 +1411,7 @@
     }
 
     function openContactSearch(lead) {
+      if (!lead) return;
       const query = `${lead.brand || lead.name} ${lead.city} telegram whatsapp`;
       copyText(query);
       openExternal(`https://yandex.ru/search/?text=${encodeURIComponent(query)}`);
@@ -1522,8 +1525,6 @@
       `;
     }
 
-    let currentLead = null;
-
     function renderHistory() {
       const box = document.getElementById("historyList");
       if (!state.history.length) {
@@ -1609,7 +1610,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "leads_clean.csv";
+      a.download = "leads_github.csv";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1662,12 +1663,11 @@
           candidate = {
             ...seed,
             niche: resolvedNiche,
-            city: `${city}`
+            city
           };
         }
       }
 
-      // Если уникальные карточки исчерпаны, сбрасываем кэш повторов и начинаем новый чистый круг
       if (!candidate) {
         state.seenKeys = [];
         seenSet.clear();
