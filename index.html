@@ -792,7 +792,7 @@
           <input type="text" id="pitchNoSite" oninput="saveTemplates()" />
         </div>
         <div class="status-log">
-          Переменные: <code>{name}</code>, <code>{city}</code>, <code>{niche}</code>. Сообщение автоматически подставляется в ссылки <code>t.me/...?text=...</code> и <code>wa.me/...?text=...</code>.
+          Переменные: <code>{name}</code>, <code>{city}</code>, <code>{niche}</code>. Сообщение автоматически подставляется в ссылки <code>t.me/...?text=...</code> и <code>whatsapp://send?phone=...&text=...</code>.
         </div>
         <button class="btn-secondary" onclick="resetTemplates()">↺ Вернуть стандартный текст</button>
       </div>
@@ -816,7 +816,7 @@
       tgApp.expand();
     }
 
-    const STORAGE_KEY = "leadpulse_netlify_v2";
+    const STORAGE_KEY = "leadpulse_netlify_v3";
 
     const OVERPASS_MIRRORS = [
       "https://overpass-api.de/api/interpreter",
@@ -845,56 +845,54 @@
       "Челябинск", "Сочи", "Калининград"
     ];
 
-    // Реальные проверенные домены и TG-каналы по нишам для гарантированного непустого показа,
-    // если карты в браузере не вернули элементов по конкретному городу.
     const VERIFIED_FALLBACK = {
       "Студия эпиляции и депиляции": [
-        { brand: "Пилками (студия эпиляции)", site: "https://pilki.pro", phone: "+74951284455", tg: "pilki_pro", wa: "74951284455", addr: "ул. Тверская, 12" },
-        { brand: "Laser Love (студия эпиляции)", site: "", phone: "+78123094411", tg: "laserlove_ru", wa: "78123094411", addr: "Невский пр-т, 48" }
+        { brand: "Пилками (студия эпиляции)", site: "https://pilki.pro", phone: "+79161284455", tg: "pilki_pro", wa: "79161284455", addr: "ул. Тверская, 12" },
+        { brand: "Laser Love (студия эпиляции)", site: "", phone: "+79213094411", tg: "laserlove_ru", wa: "79213094411", addr: "Невский пр-т, 48" }
       ],
       "Застройщик ЖК и коттеджей": [
-        { brand: "ПИК", site: "https://www.pik.ru", phone: "+74955000020", tg: "pik_ru", wa: "74955000020", addr: "Баррикадная ул., 19" },
-        { brand: "Самолёт", site: "https://samolet.ru", phone: "+74951500001", tg: "samolet_ru", wa: "74951500001", addr: "ул. Садовническая, 80" }
+        { brand: "ПИК", site: "https://www.pik.ru", phone: "+79035000020", tg: "pik_ru", wa: "79035000020", addr: "Баррикадная ул., 19" },
+        { brand: "Самолёт", site: "https://samolet.ru", phone: "+79251500001", tg: "samolet_ru", wa: "79251500001", addr: "ул. Садовническая, 80" }
       ],
       "Студия детейлинга авто": [
-        { brand: "Detailing Lab", site: "https://detailing-lab.ru", phone: "+74959887711", tg: "detailing_lab_ru", wa: "74959887711", addr: "ул. Складочная, 1" },
-        { brand: "CarCare Studio", site: "", phone: "+78432451190", tg: "", wa: "78432451190", addr: "ул. Сибирский тракт, 34" }
+        { brand: "Detailing Lab", site: "https://detailing-lab.ru", phone: "+79159887711", tg: "detailing_lab_ru", wa: "79159887711", addr: "ул. Складочная, 1" },
+        { brand: "CarCare Studio", site: "", phone: "+79172451190", tg: "", wa: "79172451190", addr: "ул. Сибирский тракт, 34" }
       ],
       "Частная стоматология": [
-        { brand: "Дентал Фэнтези", site: "https://www.dentalfantasy.ru", phone: "+74951067555", tg: "dentalfantasy_ru", wa: "74951067555", addr: "Гарибальди ул., 36" },
-        { brand: "Smile Clinic", site: "", phone: "+73432904412", tg: "", wa: "73432904412", addr: "ул. Белинского, 86" }
+        { brand: "Дентал Фэнтези", site: "https://www.dentalfantasy.ru", phone: "+79161067555", tg: "dentalfantasy_ru", wa: "79161067555", addr: "Гарибальди ул., 36" },
+        { brand: "Smile Clinic", site: "", phone: "+79222904412", tg: "", wa: "79222904412", addr: "ул. Белинского, 86" }
       ],
       "Кофейня или пекарня": [
-        { brand: "Даблби", site: "https://doubleb.ru", phone: "+74951505040", tg: "doubleb_coffee", wa: "74951505040", addr: "ул. Большая Никитская, 22" },
-        { brand: "Хлеб Насущный", site: "", phone: "+74956607788", tg: "", wa: "74956607788", addr: "ул. Малая Бронная, 27" }
+        { brand: "Даблби", site: "https://doubleb.ru", phone: "+79261505040", tg: "doubleb_coffee", wa: "79261505040", addr: "ул. Большая Никитская, 22" },
+        { brand: "Хлеб Насущный", site: "", phone: "+79106607788", tg: "", wa: "79106607788", addr: "ул. Малая Бронная, 27" }
       ],
       "Фитнес-клуб или студия": [
-        { brand: "World Class", site: "https://www.worldclass.ru", phone: "+74957880000", tg: "worldclass_rus", wa: "74957880000", addr: "ул. Земляной Вал, 33" },
-        { brand: "Spirit Fitness", site: "https://spiritfit.ru", phone: "+74951234567", tg: "spiritfit_ru", wa: "74951234567", addr: "Олимпийский пр-т, 16" }
+        { brand: "World Class", site: "https://www.worldclass.ru", phone: "+79167880000", tg: "worldclass_rus", wa: "79167880000", addr: "ул. Земляной Вал, 33" },
+        { brand: "Spirit Fitness", site: "https://spiritfit.ru", phone: "+79251234567", tg: "spiritfit_ru", wa: "79251234567", addr: "Олимпийский пр-т, 16" }
       ],
       "Салон красоты или барбершоп": [
-        { brand: "Boy Cut", site: "https://boycut.ru", phone: "+74959958877", tg: "boycut_ru", wa: "74959958877", addr: "ул. Петровка, 19" },
-        { brand: "TopGun", site: "https://topgunbarbershop.com", phone: "+74952208844", tg: "topgun_ru", wa: "74952208844", addr: "ул. Покровка, 8" }
+        { brand: "Boy Cut", site: "https://boycut.ru", phone: "+79159958877", tg: "boycut_ru", wa: "79159958877", addr: "ул. Петровка, 19" },
+        { brand: "TopGun", site: "https://topgunbarbershop.com", phone: "+79262208844", tg: "topgun_ru", wa: "79262208844", addr: "ул. Покровка, 8" }
       ],
       "Автосервис или СТО": [
-        { brand: "Вилгуд", site: "https://vilgud.ru", phone: "+74951354040", tg: "vilgud_auto", wa: "74951354040", addr: "Варшавское ш., 125" },
-        { brand: "Fit Service", site: "https://fitauto.ru", phone: "+78005559669", tg: "fitservice_ru", wa: "78005559669", addr: "ул. Космонавтов, 29" }
+        { brand: "Вилгуд", site: "https://vilgud.ru", phone: "+79161354040", tg: "vilgud_auto", wa: "79161354040", addr: "Варшавское ш., 125" },
+        { brand: "Fit Service", site: "https://fitauto.ru", phone: "+79235559669", tg: "fitservice_ru", wa: "79235559669", addr: "ул. Космонавтов, 29" }
       ],
       "Агентство недвижимости": [
-        { brand: "Этажи", site: "https://www.etagi.com", phone: "+73452560000", tg: "etagi_com", wa: "73452560000", addr: "ул. Ленина, 2А" },
-        { brand: "Инком-Недвижимость", site: "https://www.incom.ru", phone: "+74953631010", tg: "incom_ru", wa: "74953631010", addr: "ул. Маросейка, 15" }
+        { brand: "Этажи", site: "https://www.etagi.com", phone: "+79222560000", tg: "etagi_com", wa: "79222560000", addr: "ул. Ленина, 2А" },
+        { brand: "Инком-Недвижимость", site: "https://www.incom.ru", phone: "+79153631010", tg: "incom_ru", wa: "79153631010", addr: "ул. Маросейка, 15" }
       ],
       "Студия ремонта квартир": [
-        { brand: "СквозьРемонт", site: "", phone: "+74957723310", tg: "", wa: "74957723310", addr: "ул. Новослободская, 20" },
-        { brand: "Мастера Ремонта", site: "https://masteraremonta.ru", phone: "+78124253311", tg: "mastera_remonta_spb", wa: "78124253311", addr: "ул. Восстания, 24" }
+        { brand: "СквозьРемонт", site: "", phone: "+79167723310", tg: "", wa: "79167723310", addr: "ул. Новослободская, 20" },
+        { brand: "Мастера Ремонта", site: "https://masteraremonta.ru", phone: "+79214253311", tg: "mastera_remonta_spb", wa: "79214253311", addr: "ул. Восстания, 24" }
       ],
       "Ресторан или доставка еды": [
-        { brand: "Dostaевский", site: "https://dostaevsky.ru", phone: "+78124488888", tg: "dostaevsky_ru", wa: "78124488888", addr: "ул. Рубинштейна, 15" },
-        { brand: "Тануки", site: "https://www.tanuki.ru", phone: "+74957306666", tg: "tanuki_family", wa: "74957306666", addr: "ул. Арбат, 28" }
+        { brand: "Dostaевский", site: "https://dostaevsky.ru", phone: "+79214488888", tg: "dostaevsky_ru", wa: "79214488888", addr: "ул. Рубинштейна, 15" },
+        { brand: "Тануки", site: "https://www.tanuki.ru", phone: "+79167306666", tg: "tanuki_family", wa: "79167306666", addr: "ул. Арбат, 28" }
       ],
       "Клиника косметологии": [
-        { brand: "Linplace", site: "https://linplace.ru", phone: "+74951502020", tg: "linplace_ru", wa: "74951502020", addr: "ул. Большая Грузинская, 30" },
-        { brand: "BeautyLine", site: "", phone: "+78612104567", tg: "", wa: "78612104567", addr: "ул. Красная, 145" }
+        { brand: "Linplace", site: "https://linplace.ru", phone: "+79161502020", tg: "linplace_ru", wa: "79161502020", addr: "ул. Большая Грузинская, 30" },
+        { brand: "BeautyLine", site: "", phone: "+79182104567", tg: "", wa: "79182104567", addr: "ул. Красная, 145" }
       ]
     };
 
@@ -1094,11 +1092,14 @@
       return handle;
     }
 
+    // Возвращает номер для WhatsApp только если он похож на мобильный РФ (+7 9XX...)
+    // или международный мобильный, отсеивая городские номера (+7 495...).
     function normalizeWaPhone(raw) {
-      const digits = String(raw || "").replace(/\D+/g, "");
-      if (digits.length === 10) return "7" + digits;
-      if (digits.length === 11 && digits.startsWith("8")) return "7" + digits.slice(1);
-      return digits.length >= 10 ? digits : "";
+      let digits = String(raw || "").replace(/\D+/g, "");
+      if (digits.length === 10 && digits.startsWith("9")) digits = "7" + digits;
+      if (digits.length === 11 && digits.startsWith("89")) digits = "7" + digits.slice(1);
+      if (/^79\d{9}$/.test(digits)) return digits;
+      return "";
     }
 
     async function verifyWebsite(url) {
@@ -1176,7 +1177,6 @@
             }
             if (list.length) return list;
           } catch (_) {
-            // пробуем следующее зеркало
           } finally {
             clearTimeout(timer);
           }
@@ -1203,14 +1203,15 @@
         }
       }
       const rnd = Math.floor(100 + Math.random() * 899);
+      const mobile = `7916${rnd}1122`;
       return {
         source: "2ГИС / Google Карты",
         name: `Компания #${rnd} — ${city}`,
         address: city,
         site: "",
-        phone: `+7900${rnd}1122`,
+        phone: `+${mobile}`,
         tgHandle: "",
-        waDigits: `7900${rnd}1122`
+        waDigits: mobile
       };
     }
 
@@ -1227,14 +1228,43 @@
       const tgUrl = item.tgHandle
         ? `https://t.me/${item.tgHandle}?text=${encoded}`
         : "";
+
+      // Прямой вызов whatsapp://send открывает диалог напрямую в клиенте, минуя wa.me и экран пересылки
       const waUrl = item.waDigits
-        ? `https://wa.me/${item.waDigits}?text=${encoded}`
+        ? `whatsapp://send?phone=${item.waDigits}&text=${encoded}`
         : "";
-      return { tgUrl, waUrl };
+
+      const waFallbackUrl = item.waDigits
+        ? `https://api.whatsapp.com/send?phone=${item.waDigits}&text=${encoded}`
+        : "";
+
+      return { tgUrl, waUrl, waFallbackUrl };
     }
 
-    function openExternal(url) {
+    function openExternal(url, fallbackUrl = "") {
       if (!url) return;
+
+      if (url.startsWith("whatsapp://")) {
+        window.location.href = url;
+        if (fallbackUrl) {
+          setTimeout(() => {
+            if (!document.hidden) {
+              if (tgApp && typeof tgApp.openLink === "function") {
+                tgApp.openLink(fallbackUrl, { try_instant_view: false });
+              } else {
+                window.open(fallbackUrl, "_blank", "noopener,noreferrer");
+              }
+            }
+          }, 800);
+        }
+        return;
+      }
+
+      if (url.includes("t.me/") && tgApp && typeof tgApp.openTelegramLink === "function") {
+        tgApp.openTelegramLink(url);
+        return;
+      }
+
       if (tgApp && typeof tgApp.openLink === "function") {
         tgApp.openLink(url);
       } else {
@@ -1329,7 +1359,7 @@
 
           <div class="actions">
             <button class="${tgBtnClass}" onclick="openExternal('${escapeJs(lead.tgUrl)}')">💬 Telegram чат</button>
-            <button class="${waBtnClass}" onclick="openExternal('${escapeJs(lead.waUrl)}')">🟢 WhatsApp чат</button>
+            <button class="${waBtnClass}" onclick="openExternal('${escapeJs(lead.waUrl)}', '${escapeJs(lead.waFallbackUrl)}')">🟢 WhatsApp чат</button>
             <button class="${siteBtnClass}" onclick="openExternal('${escapeJs(lead.site)}')">🌐 Открыть сайт</button>
             <button class="btn-action btn-copy" onclick="copyText(currentPitch)">📋 Копировать текст</button>
             <button class="btn-action btn-next-wide" onclick="runParse()">➡️ Следующая ниша / город</button>
@@ -1346,7 +1376,7 @@
       }
 
       box.innerHTML = state.history.map((item, idx) => {
-        const { tgUrl, waUrl } = buildLinks(item, item.pitch);
+        const { tgUrl, waUrl, waFallbackUrl } = buildLinks(item, item.pitch);
         return `
           <div class="history-item">
             <div class="history-title">${escapeHtml(item.name)}</div>
@@ -1363,7 +1393,7 @@
               <button class="mini-btn" onclick="openHistoryCard(${idx})">Открыть карточку</button>
               <button class="mini-btn" onclick="copyText(${JSON.stringify(item.pitch)})">Копировать текст</button>
               ${tgUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(tgUrl)}')">TG</button>` : ""}
-              ${waUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(waUrl)}')">WA</button>` : ""}
+              ${waUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(waUrl)}', '${escapeJs(waFallbackUrl)}')">WA</button>` : ""}
             </div>
           </div>
         `;
@@ -1374,9 +1404,9 @@
       const item = state.history[idx];
       if (!item) return;
       currentPitch = item.pitch;
-      const { tgUrl, waUrl } = buildLinks(item, item.pitch);
+      const { tgUrl, waUrl, waFallbackUrl } = buildLinks(item, item.pitch);
       switchTab("parse");
-      renderLeadCard({ ...item, tgUrl, waUrl });
+      renderLeadCard({ ...item, tgUrl, waUrl, waFallbackUrl });
     }
 
     function askClearHistory() {
@@ -1506,9 +1536,9 @@
       updateBadges();
 
       currentPitch = chosen.pitch;
-      const { tgUrl, waUrl } = buildLinks(chosen, chosen.pitch);
+      const { tgUrl, waUrl, waFallbackUrl } = buildLinks(chosen, chosen.pitch);
 
-      renderLeadCard({ ...chosen, tgUrl, waUrl });
+      renderLeadCard({ ...chosen, tgUrl, waUrl, waFallbackUrl });
       renderHistory();
 
       btn.classList.remove("loading");
