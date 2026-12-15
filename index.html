@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LeadPulse Mini App — Номера с сайта в WhatsApp</title>
+  <title>LeadPulse Mini App — Контакты с сайта и антидубль</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -531,6 +531,18 @@
       color: #ede9fe;
     }
 
+    .btn-mail {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: #fef3c7;
+    }
+
+    .btn-search {
+      background: rgba(34, 211, 238, 0.16);
+      border-color: rgba(34, 211, 238, 0.4);
+      color: #cffafe;
+    }
+
     .btn-copy {
       background: rgba(148, 163, 184, 0.14);
       border-color: rgba(148, 163, 184, 0.28);
@@ -719,7 +731,7 @@
         <div class="brand-logo">LP</div>
         <div style="min-width:0;">
           <div class="brand-title">LeadPulse Mini App</div>
-          <div class="brand-sub">Номер с сайта • WhatsApp • TG</div>
+          <div class="brand-sub">Антидубль • WA / TG / Email / Поиск</div>
         </div>
       </div>
       <div class="header-stats">
@@ -748,8 +760,8 @@
         </div>
 
         <div class="rotation-bar">
-          <span id="rotationStatus">Готов к парсингу по нишам и городам РФ</span>
-          <span class="rotation-tag" id="sourceBadge">Site + Maps</span>
+          <span id="rotationStatus">Готов к парсингу без повторов</span>
+          <span class="rotation-tag" id="sourceBadge">Антидубль</span>
         </div>
 
         <button class="btn-primary" id="parseBtn" onclick="runParse()">
@@ -757,7 +769,7 @@
         </button>
 
         <div class="status-log" id="statusLog">
-          Ищу компанию на картах, захожу на её сайт и достаю реальный номер телефона для WhatsApp.
+          Ищу уникальную компанию, проверяю контакты на сайте и на /contacts, а если TG/WA нет — даю Email или поиск контакта.
         </div>
       </div>
 
@@ -785,7 +797,7 @@
           <input type="text" id="pitchNoSite" oninput="saveTemplates()" />
         </div>
         <div class="status-log">
-          Переменные: <code>{name}</code>, <code>{city}</code>, <code>{niche}</code>. Сообщение автоматически подставляется в ссылки <code>https://wa.me/&lt;номер_с_сайта&gt;?text=...</code> и <code>https://t.me/...?text=...</code>.
+          Переменные: <code>{name}</code>, <code>{city}</code>, <code>{niche}</code>. Подставляется в <code>wa.me</code>, <code>t.me</code>, <code>mailto:</code> и в текст для копирования.
         </div>
         <button class="btn-secondary" onclick="resetTemplates()">↺ Вернуть стандартный текст</button>
       </div>
@@ -823,7 +835,7 @@
       tgApp.expand();
     }
 
-    const STORAGE_KEY = "leadpulse_site_wa_v1";
+    const STORAGE_KEY = "leadpulse_dedup_v1";
 
     const OVERPASS_MIRRORS = [
       "https://overpass-api.de/api/interpreter",
@@ -858,55 +870,66 @@
       "Челябинск", "Сочи", "Калининград"
     ];
 
-    // Реальные сайты компаний по нишам (без выдуманных номеров — номера парсятся с самого сайта)
     const SITE_SEEDS = {
       "Студия эпиляции и депиляции": [
-        { brand: "Пилками", site: "https://pilki.pro", addr: "Москва, ул. Тверская, 12" },
-        { brand: "Laser Love", site: "https://laserlove.ru", addr: "Санкт-Петербург, Невский пр-т, 48" }
+        { brand: "Пилками", site: "https://pilki.pro", addr: "ул. Тверская, 12" },
+        { brand: "Laser Love", site: "https://laserlove.ru", addr: "Невский пр-т, 48" },
+        { brand: "Подружки", site: "https://podruzhki.ru", addr: "ул. Арбат, 14" }
       ],
       "Застройщик ЖК и коттеджей": [
-        { brand: "ПИК", site: "https://www.pik.ru", addr: "Москва, Баррикадная ул., 19" },
-        { brand: "Самолёт", site: "https://samolet.ru", addr: "Москва, ул. Садовническая, 80" }
+        { brand: "ПИК", site: "https://www.pik.ru", addr: "Баррикадная ул., 19" },
+        { brand: "Самолёт", site: "https://samolet.ru", addr: "ул. Садовническая, 80" },
+        { brand: "Брусника", site: "https://brusnika.ru", addr: "ул. Малышева, 51" }
       ],
       "Студия детейлинга авто": [
-        { brand: "Detailing Lab", site: "https://detailing-lab.ru", addr: "Москва, ул. Складочная, 1" },
-        { brand: "Koch-Chemie Studio", site: "https://koch-chemie.ru", addr: "Москва, ул. Автозаводская, 23" }
+        { brand: "Detailing Lab", site: "https://detailing-lab.ru", addr: "ул. Складочная, 1" },
+        { brand: "Koch-Chemie Studio", site: "https://koch-chemie.ru", addr: "ул. Автозаводская, 23" },
+        { brand: "Ceramic Pro Russia", site: "https://ceramicpro.ru", addr: "Ленинградский пр-т, 36" }
       ],
       "Частная стоматология": [
-        { brand: "Дентал Фэнтези", site: "https://www.dentalfantasy.ru", addr: "Москва, Гарибальди ул., 36" },
-        { brand: "Belgravia Dental Studio", site: "https://belgraviadent.ru", addr: "Москва, ул. Ефремова, 10" }
+        { brand: "Дентал Фэнтези", site: "https://www.dentalfantasy.ru", addr: "Гарибальди ул., 36" },
+        { brand: "Belgravia Dental Studio", site: "https://belgraviadent.ru", addr: "ул. Ефремова, 10" },
+        { brand: "СМ-Клиника Стоматология", site: "https://www.sm-stomatology.ru", addr: "2-й Сыромятнический пер., 11" }
       ],
       "Кофейня или пекарня": [
-        { brand: "Даблби", site: "https://doubleb.ru", addr: "Москва, ул. Большая Никитская, 22" },
-        { brand: "Скуратов Кофе", site: "https://skuratovcoffee.ru", addr: "Москва, ул. Малая Бронная, 24" }
+        { brand: "Даблби", site: "https://doubleb.ru", addr: "ул. Большая Никитская, 22" },
+        { brand: "Скуратов Кофе", site: "https://skuratovcoffee.ru", addr: "ул. Малая Бронная, 24" },
+        { brand: "Волконский", site: "https://wolkonsky.com", addr: "ул. Малая Бронная, 20" }
       ],
       "Фитнес-клуб или студия": [
-        { brand: "World Class", site: "https://www.worldclass.ru", addr: "Москва, ул. Земляной Вал, 33" },
-        { brand: "Spirit Fitness", site: "https://spiritfit.ru", addr: "Москва, Олимпийский пр-т, 16" }
+        { brand: "World Class", site: "https://www.worldclass.ru", addr: "ул. Земляной Вал, 33" },
+        { brand: "Spirit Fitness", site: "https://spiritfit.ru", addr: "Олимпийский пр-т, 16" },
+        { brand: "DDX Fitness", site: "https://www.ddxfitness.ru", addr: "Пресненская наб., 2" }
       ],
       "Салон красоты или барбершоп": [
-        { brand: "Boy Cut", site: "https://boycut.ru", addr: "Москва, ул. Петровка, 19" },
-        { brand: "TopGun", site: "https://topgunbarbershop.com", addr: "Москва, ул. Покровка, 8" }
+        { brand: "Boy Cut", site: "https://boycut.ru", addr: "ул. Петровка, 19" },
+        { brand: "TopGun", site: "https://topgunbarbershop.com", addr: "ул. Покровка, 8" },
+        { brand: "Щёгол", site: "https://shchegol.ru", addr: "ул. Большая Дмитровка, 9" }
       ],
       "Автосервис или СТО": [
-        { brand: "Вилгуд", site: "https://vilgud.ru", addr: "Москва, Варшавское ш., 125" },
-        { brand: "Fit Service", site: "https://fitauto.ru", addr: "Новосибирск, ул. Космонавтов, 29" }
+        { brand: "Вилгуд", site: "https://vilgud.ru", addr: "Варшавское ш., 125" },
+        { brand: "Fit Service", site: "https://fitauto.ru", addr: "ул. Космонавтов, 29" },
+        { brand: "EuroAuto", site: "https://euroauto.ru", addr: "ш. Революции, 114" }
       ],
       "Агентство недвижимости": [
-        { brand: "Этажи", site: "https://www.etagi.com", addr: "Тюмень, ул. Ленина, 2А" },
-        { brand: "Инком-Недвижимость", site: "https://www.incom.ru", addr: "Москва, ул. Маросейка, 15" }
+        { brand: "Этажи", site: "https://www.etagi.com", addr: "ул. Ленина, 2А" },
+        { brand: "Инком-Недвижимость", site: "https://www.incom.ru", addr: "ул. Маросейка, 15" },
+        { brand: "МИЭЛЬ", site: "https://www.miel.ru", addr: "ул. Большая Якиманка, 22" }
       ],
       "Студия ремонта квартир": [
-        { brand: "Мастера Ремонта", site: "https://masteraremonta.ru", addr: "Санкт-Петербург, ул. Восстания, 24" },
-        { brand: "Remontista", site: "https://remontista.ru", addr: "Москва, ул. Новослободская, 20" }
+        { brand: "Мастера Ремонта", site: "https://masteraremonta.ru", addr: "ул. Восстания, 24" },
+        { brand: "Remontista", site: "https://remontista.ru", addr: "ул. Новослободская, 20" },
+        { brand: "Вира-АртСтрой", site: "https://www.vira.ru", addr: "Нахимовский пр-т, 24" }
       ],
       "Ресторан или доставка еды": [
-        { brand: "Тануки", site: "https://www.tanuki.ru", addr: "Москва, ул. Арбат, 28" },
-        { brand: "Dostaевский", site: "https://dostaevsky.ru", addr: "Санкт-Петербург, ул. Рубинштейна, 15" }
+        { brand: "Тануки", site: "https://www.tanuki.ru", addr: "ул. Арбат, 28" },
+        { brand: "Dostaевский", site: "https://dostaevsky.ru", addr: "ул. Рубинштейна, 15" },
+        { brand: "Ёбидоёби", site: "https://yobidoyobi.ru", addr: "ул. Карла Маркса, 95" }
       ],
       "Клиника косметологии": [
-        { brand: "Linplace", site: "https://linplace.ru", addr: "Москва, ул. Большая Грузинская, 30" },
-        { brand: "BeautyLine", site: "https://beautyline.ru", addr: "Краснодар, ул. Красная, 145" }
+        { brand: "Linplace", site: "https://linplace.ru", addr: "ул. Большая Грузинская, 30" },
+        { brand: "BeautyLine", site: "https://beautyline.ru", addr: "ул. Красная, 145" },
+        { brand: "Эпилайк", site: "https://epilike.ru", addr: "ул. Мясницкая, 13" }
       ]
     };
 
@@ -917,7 +940,7 @@
     ];
 
     const DEFAULT_PITCH_WITH_SITE =
-      "Здравствуйте! Нашёл ваш сайт «{name}» ({city}) — посмотрел услуги, хочу предложить концепт современного сайта с плавной анимацией и ИИ-ботом для заявок. Актуально?";
+      "Здравствуйте! Нашёл ваш сайт «{name}» ({city}) — хочу предложить концепт современного сайта с плавной анимацией и ИИ-ботом для заявок. Актуально?";
 
     const DEFAULT_PITCH_NO_SITE =
       "Здравствуйте! Нашёл карточку «{name}» ({city}, {niche}) — актуально посмотреть пример сайта с ИИ-ботом для приёма заявок?";
@@ -954,8 +977,8 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           ...state,
-          seenKeys: state.seenKeys.slice(-2500),
-          history: state.history.slice(0, 300)
+          seenKeys: state.seenKeys.slice(-4000),
+          history: state.history.slice(0, 400)
         }));
       } catch (_) {}
     }
@@ -1074,15 +1097,15 @@
       document.getElementById("modalBackdrop").classList.remove("open");
     }
 
-    function pickNicheAndCity() {
+    function pickNicheAndCity(forceRotate = false) {
       const nSelVal = document.getElementById("nicheSelect").value;
       const cSelVal = document.getElementById("citySelect").value;
 
-      const nicheObj = nSelVal === "__AUTO__"
+      const nicheObj = (nSelVal === "__AUTO__" || forceRotate)
         ? NICHES[state.nicheCursor++ % NICHES.length]
         : (NICHES.find((x) => x.label === nSelVal) || NICHES[0]);
 
-      const city = cSelVal === "__AUTO__"
+      const city = (cSelVal === "__AUTO__" || forceRotate)
         ? RF_CITIES[state.cityCursor++ % RF_CITIES.length]
         : cSelVal;
 
@@ -1093,6 +1116,22 @@
       const low = (url || "").toLowerCase().trim();
       if (!low.startsWith("http://") && !low.startsWith("https://")) return true;
       return SKIP_DOMAINS.some((bad) => low.includes(bad));
+    }
+
+    function getHostKey(url) {
+      try {
+        return new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function buildUniqueKey(item) {
+      const host = getHostKey(item.site);
+      const cleanBrand = String(item.brand || item.name || "").replace(/\s*\([^)]*\)\s*/g, "").trim().toLowerCase();
+      if (host && cleanBrand) return `${host}|${cleanBrand}`;
+      if (host) return `host:${host}`;
+      return `${cleanBrand}|${String(item.city || "").toLowerCase()}`;
     }
 
     function normalizeTgHandle(raw) {
@@ -1106,7 +1145,6 @@
       return handle;
     }
 
-    // Приводит номер к формату для wa.me (11 цифр начиная с 7, либо 10-15 цифр без нулей впереди)
     function normalizePhoneDigits(raw) {
       let d = String(raw || "").replace(/\D+/g, "");
       if (d.length === 11 && d.startsWith("8")) d = "7" + d.slice(1);
@@ -1123,76 +1161,94 @@
       return "+" + digits;
     }
 
-    // Заходит на сайт компании и вытаскивает реальные номера телефонов и Telegram со страницы
-    async function scrapeContactsFromSite(siteUrl) {
-      if (isBadUrl(siteUrl)) return { alive: false, phone: "", waDigits: "", tgHandle: "" };
+    function parseHtmlContacts(html) {
+      const telMatches = [...html.matchAll(/href=["']tel:([^"']+)["']/gi)].map((m) => m[1]);
+      const waMatches = [...html.matchAll(/(?:wa\.me\/|api\.whatsapp\.com\/send\?phone=|whatsapp:\/\/send\?phone=)([+\d\s()-]{8,22})/gi)].map((m) => m[1]);
+      const cleanText = html.replace(/<[^>]+>/g, " ");
+      const textPhones = [...cleanText.matchAll(/(?:\+7|8)[\s\-()]*(?:\d[\s\-()]*){9,12}/g)].map((m) => m[0]);
 
+      let chosenDigits = "";
+      let mobileDigits = "";
+      for (const raw of [...waMatches, ...telMatches, ...textPhones]) {
+        const norm = normalizePhoneDigits(raw);
+        if (!norm) continue;
+        if (!chosenDigits) chosenDigits = norm;
+        if (/^79\d{9}$/.test(norm) && !mobileDigits) {
+          mobileDigits = norm;
+          break;
+        }
+      }
+      const waDigits = mobileDigits || chosenDigits;
+
+      const tgMatches = [...html.matchAll(/https?:\/\/(?:t\.me|telegram\.me)\/([a-zA-Z0-9_]{4,32})/gi)].map((m) => m[1]);
+      let tgHandle = "";
+      for (const h of tgMatches) {
+        const normTg = normalizeTgHandle(h);
+        if (normTg) { tgHandle = normTg; break; }
+      }
+
+      const mailMatches = [...html.matchAll(/mailto:([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/gi)].map((m) => m[1]);
+      const textMails = [...cleanText.matchAll(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g)].map((m) => m[0]);
+      const email = [...mailMatches, ...textMails].find((e) => !/noreply|no-reply|example\.com|sentry\.io/i.test(e)) || "";
+
+      return {
+        phone: waDigits ? formatDisplayPhone(waDigits) : "",
+        waDigits,
+        tgHandle,
+        email
+      };
+    }
+
+    async function fetchHtmlViaProxy(targetUrl) {
       for (const makeProxy of CORS_PROXIES) {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 5500);
+        const timer = setTimeout(() => ctrl.abort(), 4800);
         try {
-          const res = await fetch(makeProxy(siteUrl), { signal: ctrl.signal });
+          const res = await fetch(makeProxy(targetUrl), { signal: ctrl.signal });
           if (!res.ok) continue;
           const html = await res.text();
-          if (!html || html.length < 120) continue;
-
-          // 1. Ищем телефоны в tel: ссылках
-          const telMatches = [...html.matchAll(/href=["']tel:([^"']+)["']/gi)].map((m) => m[1]);
-
-          // 2. Ищем номера в wa.me / api.whatsapp.com / whatsapp://
-          const waMatches = [...html.matchAll(/(?:wa\.me\/|api\.whatsapp\.com\/send\?phone=|whatsapp:\/\/send\?phone=)([+\d\s()-]{8,22})/gi)].map((m) => m[1]);
-
-          // 3. Ищем телефоны в тексте страницы (+7 / 8 / +код)
-          const cleanText = html.replace(/<[^>]+>/g, " ");
-          const textPhones = [...cleanText.matchAll(/(?:\+7|8)[\s\-()]*(?:\d[\s\-()]*){9,12}/g)].map((m) => m[0]);
-
-          const rawPool = [...waMatches, ...telMatches, ...textPhones];
-          let chosenDigits = "";
-          let mobileDigits = "";
-
-          for (const raw of rawPool) {
-            const norm = normalizePhoneDigits(raw);
-            if (!norm) continue;
-            if (!chosenDigits) chosenDigits = norm;
-            if (/^79\d{9}$/.test(norm) && !mobileDigits) {
-              mobileDigits = norm;
-              break;
-            }
-          }
-
-          const finalDigits = mobileDigits || chosenDigits;
-
-          // 4. Ищем ссылку на Telegram-канал / чат компании на сайте
-          const tgMatches = [...html.matchAll(/https?:\/\/(?:t\.me|telegram\.me)\/([a-zA-Z0-9_]{4,32})/gi)].map((m) => m[1]);
-          let tgHandle = "";
-          for (const h of tgMatches) {
-            const normTg = normalizeTgHandle(h);
-            if (normTg) {
-              tgHandle = normTg;
-              break;
-            }
-          }
-
-          return {
-            alive: true,
-            phone: finalDigits ? formatDisplayPhone(finalDigits) : "",
-            waDigits: finalDigits,
-            tgHandle
-          };
+          if (html && html.length > 120) return html;
         } catch (_) {
         } finally {
           clearTimeout(timer);
         }
       }
+      return "";
+    }
 
-      // Если прокси не отдал тело страницы, проверяем хотя бы доступность сайта по no-cors
+    async function scrapeContactsFromSite(siteUrl) {
+      if (isBadUrl(siteUrl)) {
+        return { alive: false, phone: "", waDigits: "", tgHandle: "", email: "" };
+      }
+
+      const mainHtml = await fetchHtmlViaProxy(siteUrl);
+      if (mainHtml) {
+        let info = parseHtmlContacts(mainHtml);
+        if (!info.waDigits || !info.tgHandle) {
+          try {
+            const origin = new URL(siteUrl).origin;
+            const contactsHtml = await fetchHtmlViaProxy(`${origin}/contacts`);
+            if (contactsHtml) {
+              const extra = parseHtmlContacts(contactsHtml);
+              info = {
+                phone: info.phone || extra.phone,
+                waDigits: info.waDigits || extra.waDigits,
+                tgHandle: info.tgHandle || extra.tgHandle,
+                email: info.email || extra.email
+              };
+            }
+          } catch (_) {}
+        }
+        return { alive: true, ...info };
+      }
+
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 3200);
+      const timer = setTimeout(() => ctrl.abort(), 3000);
       try {
         await fetch(siteUrl, { mode: "no-cors", signal: ctrl.signal });
-        return { alive: true, phone: "", waDigits: "", tgHandle: "" };
+        return { alive: true, phone: "", waDigits: "", tgHandle: "", email: "" };
       } catch (_) {
-        return { alive: false, phone: "", waDigits: "", tgHandle: "" };
+        return { alive: false, phone: "", waDigits: "", tgHandle: "", email: "" };
       } finally {
         clearTimeout(timer);
       }
@@ -1215,7 +1271,7 @@
             nwr["name"~"${nicheObj.key}",i](${s},${w},${n},${e});
             nwr["brand"~"${nicheObj.key}",i](${s},${w},${n},${e});
           );
-          out center 20;
+          out center 25;
         `;
 
         for (const mirror of OVERPASS_MIRRORS) {
@@ -1234,8 +1290,8 @@
             const list = [];
             for (const el of elements) {
               const tags = el.tags || {};
-              const name = (tags.name || tags.brand || "").trim();
-              if (!name) continue;
+              const brand = (tags.name || tags.brand || "").trim();
+              if (!brand) continue;
 
               let site = (tags.website || tags["contact:website"] || "").trim();
               if (site && !/^https?:\/\//i.test(site)) site = "https://" + site;
@@ -1244,17 +1300,20 @@
               const rawPhone = (tags.phone || tags["contact:phone"] || "").trim();
               const digits = normalizePhoneDigits(rawPhone);
               const tgHandle = normalizeTgHandle(tags["contact:telegram"] || tags.telegram || "");
+              const email = (tags.email || tags["contact:email"] || "").trim();
               const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
               const address = street ? `${city}, ${street}` : city;
 
               list.push({
                 source: "Карты + Сайт",
-                name,
+                brand,
+                name: `${brand} (${city})`,
                 address,
                 site,
                 phone: digits ? formatDisplayPhone(digits) : "",
                 waDigits: digits,
-                tgHandle
+                tgHandle,
+                email
               });
             }
             if (list.length) return list;
@@ -1267,34 +1326,44 @@
       return [];
     }
 
-    function getSeedCandidate(nicheLabel, city, seenSet) {
+    function getUniqueSeed(nicheLabel, city, seenSet) {
       const pool = SITE_SEEDS[nicheLabel] || SITE_SEEDS["Студия ремонта квартир"];
       for (const seed of pool) {
-        const name = `${seed.brand} (${city})`;
-        const key = `${name.toLowerCase()}|${city.toLowerCase()}`;
-        if (!seenSet.has(key)) {
-          return {
+        const candidate = {
+          source: "Сайт компании",
+          brand: seed.brand,
+          name: `${seed.brand} (${city})`,
+          address: `${city}, ${seed.addr}`,
+          site: seed.site,
+          phone: "",
+          waDigits: "",
+          tgHandle: "",
+          email: ""
+        };
+        if (!seenSet.has(buildUniqueKey(candidate))) return candidate;
+      }
+
+      // Ищем по другим нишам среди ещё не показанных компаний
+      for (const nObj of NICHES) {
+        for (const seed of (SITE_SEEDS[nObj.label] || [])) {
+          const candidate = {
             source: "Сайт компании",
-            name,
-            address: `${city} • ${seed.addr}`,
+            brand: seed.brand,
+            name: `${seed.brand} (${city})`,
+            address: `${city}, ${seed.addr}`,
             site: seed.site,
             phone: "",
             waDigits: "",
-            tgHandle: ""
+            tgHandle: "",
+            email: ""
           };
+          if (!seenSet.has(buildUniqueKey(candidate))) {
+            return { ...candidate, _nicheOverride: nObj.label };
+          }
         }
       }
-      const fallbackSeed = pool[0];
-      const name = `${fallbackSeed.brand} — ${city} #${state.stepCount}`;
-      return {
-        source: "Сайт компании",
-        name,
-        address: `${city} • ${fallbackSeed.addr}`,
-        site: fallbackSeed.site,
-        phone: "",
-        waDigits: "",
-        tgHandle: ""
-      };
+
+      return null;
     }
 
     function buildPitch(item) {
@@ -1307,17 +1376,21 @@
 
     function buildLinks(item, pitch) {
       const encoded = encodeURIComponent(pitch);
-      const tgUrl = item.tgHandle
-        ? `https://t.me/${item.tgHandle}?text=${encoded}`
-        : "";
-      const waUrl = item.waDigits
-        ? `https://wa.me/${item.waDigits}?text=${encoded}`
-        : "";
-      return { tgUrl, waUrl };
+      const subject = encodeURIComponent(`Предложение для «${item.name}»`);
+      const tgUrl = item.tgHandle ? `https://t.me/${item.tgHandle}?text=${encoded}` : "";
+      const waUrl = item.waDigits ? `https://wa.me/${item.waDigits}?text=${encoded}` : "";
+      const mailUrl = item.email ? `mailto:${item.email}?subject=${subject}&body=${encoded}` : "";
+      const searchUrl = `https://t.me/share/url?url=${encodeURIComponent(item.site || "")}&text=${encodeURIComponent(`${item.brand || item.name} ${item.city} telegram whatsapp`)}`;
+      return { tgUrl, waUrl, mailUrl, searchUrl };
     }
 
     function openExternal(url) {
       if (!url) return;
+
+      if (url.startsWith("mailto:")) {
+        try { window.location.href = url; } catch (_) {}
+        return;
+      }
 
       try {
         if (url.includes("t.me/") && tgApp && typeof tgApp.openTelegramLink === "function") {
@@ -1333,6 +1406,12 @@
       try {
         window.open(url, "_blank", "noopener,noreferrer");
       } catch (_) {}
+    }
+
+    function openContactSearch(lead) {
+      const query = `${lead.brand || lead.name} ${lead.city} telegram whatsapp`;
+      copyText(query);
+      openExternal(`https://yandex.ru/search/?text=${encodeURIComponent(query)}`);
     }
 
     function copyText(text) {
@@ -1365,6 +1444,7 @@
     function renderLeadCard(lead) {
       const container = document.getElementById("cardContainer");
       const hasSite = Boolean(lead.site);
+      const hasAnyDirect = Boolean(lead.tgUrl || lead.waUrl || lead.mailUrl);
 
       const statusPill = hasSite
         ? `<span class="pill pill-live">Сайт рабочий</span>`
@@ -1380,7 +1460,12 @@
 
       const tgBtnClass = lead.tgUrl ? "btn-action btn-tg" : "btn-action btn-tg btn-disabled";
       const waBtnClass = lead.waUrl ? "btn-action btn-wa" : "btn-action btn-wa btn-disabled";
+      const mailBtnClass = lead.mailUrl ? "btn-action btn-mail" : "btn-action btn-mail btn-disabled";
       const siteBtnClass = hasSite ? "btn-action btn-site" : "btn-action btn-site btn-disabled";
+
+      const channelHint = lead.waDigits
+        ? "На номер с сайта"
+        : (lead.tgHandle ? "В Telegram" : (lead.email ? `На ${lead.email}` : "TG/WA не найдены"));
 
       container.innerHTML = `
         <article class="card">
@@ -1410,12 +1495,16 @@
               <span class="info-key">TG канал / чат</span>
               <span class="info-val">${tgRowMarkup}</span>
             </div>
+            <div class="info-row">
+              <span class="info-key">Email</span>
+              <span class="info-val">${escapeHtml(lead.email || "не найден на сайте")}</span>
+            </div>
           </div>
 
           <div class="pitch-box">
             <div class="pitch-label">
               <span>Готовое сообщение</span>
-              <span>${lead.waDigits ? "На номер с сайта" : "Без номера"}</span>
+              <span>${escapeHtml(channelHint)}</span>
             </div>
             <div class="pitch-text">${escapeHtml(lead.pitch)}</div>
           </div>
@@ -1423,13 +1512,17 @@
           <div class="actions">
             <button class="${tgBtnClass}" onclick="openExternal('${escapeJs(lead.tgUrl)}')">💬 Telegram чат</button>
             <button class="${waBtnClass}" onclick="openExternal('${escapeJs(lead.waUrl)}')">🟢 WhatsApp чат</button>
+            <button class="${mailBtnClass}" onclick="openExternal('${escapeJs(lead.mailUrl)}')">✉️ Email</button>
             <button class="${siteBtnClass}" onclick="openExternal('${escapeJs(lead.site)}')">🌐 Открыть сайт</button>
-            <button class="btn-action btn-copy" onclick="copyText(currentPitch)">📋 Копировать текст</button>
-            <button class="btn-action btn-next-wide" onclick="runParse()">➡️ Следующая ниша / город</button>
+            ${!hasAnyDirect ? `<button class="btn-action btn-search" style="grid-column:1/-1;" onclick="openContactSearch(currentLead)">🔍 Найти TG / WA в поиске</button>` : ""}
+            <button class="btn-action btn-copy" style="grid-column:1/-1;" onclick="copyText(currentPitch)">📋 Копировать текст сообщения</button>
+            <button class="btn-action btn-next-wide" onclick="runParse()">➡️ Следующая уникальная компания</button>
           </div>
         </article>
       `;
     }
+
+    let currentLead = null;
 
     function renderHistory() {
       const box = document.getElementById("historyList");
@@ -1439,24 +1532,21 @@
       }
 
       box.innerHTML = state.history.map((item, idx) => {
-        const { tgUrl, waUrl } = buildLinks(item, item.pitch);
+        const { tgUrl, waUrl, mailUrl } = buildLinks(item, item.pitch);
         return `
           <div class="history-item">
             <div class="history-title">${escapeHtml(item.name)}</div>
             <div class="history-meta">${escapeHtml(item.niche)} • ${escapeHtml(item.city)}</div>
             <div class="info-row">
-              <span class="info-key">Сайт:</span>
-              <span class="info-val">${escapeHtml(item.site || "Нет сайта")}</span>
-            </div>
-            <div class="info-row">
-              <span class="info-key">Номер с сайта:</span>
-              <span class="info-val">${escapeHtml(item.phone || "—")}</span>
+              <span class="info-key">Номер / TG / Email:</span>
+              <span class="info-val">${escapeHtml([item.phone, item.tgHandle ? "t.me/" + item.tgHandle : "", item.email].filter(Boolean).join(" • ") || "нет контакта")}</span>
             </div>
             <div class="history-actions">
               <button class="mini-btn" onclick="openHistoryCard(${idx})">Открыть карточку</button>
               <button class="mini-btn" onclick="copyText(${JSON.stringify(item.pitch)})">Копировать текст</button>
               ${tgUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(tgUrl)}')">TG</button>` : ""}
               ${waUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(waUrl)}')">WA</button>` : ""}
+              ${mailUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(mailUrl)}')">Mail</button>` : ""}
             </div>
           </div>
         `;
@@ -1466,16 +1556,17 @@
     function openHistoryCard(idx) {
       const item = state.history[idx];
       if (!item) return;
+      currentLead = item;
       currentPitch = item.pitch;
-      const { tgUrl, waUrl } = buildLinks(item, item.pitch);
+      const links = buildLinks(item, item.pitch);
       switchTab("parse");
-      renderLeadCard({ ...item, tgUrl, waUrl });
+      renderLeadCard({ ...item, ...links });
     }
 
     function askClearHistory() {
       openModal(
         "Очистить базу найденных компаний?",
-        "Все сохранённые карточки и счётчик шагов будут сброшены.",
+        "Все сохранённые карточки, список просмотренных компаний и счётчик шагов будут сброшены.",
         () => {
           state.history = [];
           state.seenKeys = [];
@@ -1483,7 +1574,7 @@
           saveState();
           updateBadges();
           renderHistory();
-          showToast("База очищена");
+          showToast("База и антидубль очищены");
         }
       );
     }
@@ -1493,7 +1584,7 @@
         showToast("База пока пуста");
         return;
       }
-      const headers = ["niche", "city", "name", "address", "site_status", "site", "phone_from_site", "tg_link", "wa_chat_url", "tg_chat_url", "pitch"];
+      const headers = ["niche", "city", "name", "address", "site", "phone_from_site", "tg_link", "email", "wa_chat_url", "tg_chat_url", "pitch"];
       const lines = [headers.join(";")];
 
       for (const item of state.history) {
@@ -1503,10 +1594,10 @@
           item.city,
           item.name,
           item.address,
-          item.site ? "Есть сайт" : "Нет сайта",
           item.site || "",
           item.phone || "",
           item.tgHandle ? `https://t.me/${item.tgHandle}` : "",
+          item.email || "",
           waUrl,
           tgUrl,
           item.pitch
@@ -1518,7 +1609,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "leads_site_wa.csv";
+      a.download = "leads_clean.csv";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1542,39 +1633,67 @@
       const badgeEl = document.getElementById("sourceBadge");
 
       btn.classList.add("loading");
-      btn.textContent = "⏳ Парсинг сайта и номера...";
+      btn.textContent = "⏳ Поиск уникальной компании...";
 
       state.stepCount++;
       updateBadges();
 
-      const { nicheObj, city } = pickNicheAndCity();
+      let { nicheObj, city } = pickNicheAndCity(false);
       statusEl.textContent = `Парсим: ${nicheObj.label} • ${city}`;
-      setLog(`Шаг ${state.stepCount}: ищу «${nicheObj.label}» (${city}) и парсю контакты с сайта...`);
+      setLog(`Шаг ${state.stepCount}: ищу неповторённую компанию по нише «${nicheObj.label}» (${city})...`);
 
       const seenSet = new Set(state.seenKeys);
       let candidate = null;
 
       const liveList = await fetchOsmLive(nicheObj, city);
       for (const c of liveList) {
-        const key = `${c.name.toLowerCase()}|${city.toLowerCase()}`;
-        if (!seenSet.has(key)) {
-          candidate = { ...c, niche: nicheObj.label, city };
+        const cand = { ...c, niche: nicheObj.label, city };
+        if (!seenSet.has(buildUniqueKey(cand))) {
+          candidate = cand;
           break;
         }
       }
 
       if (!candidate) {
-        const seed = getSeedCandidate(nicheObj.label, city, seenSet);
-        candidate = { ...seed, niche: nicheObj.label, city };
+        const seed = getUniqueSeed(nicheObj.label, city, seenSet);
+        if (seed) {
+          const resolvedNiche = seed._nicheOverride || nicheObj.label;
+          nicheObj = NICHES.find((x) => x.label === resolvedNiche) || nicheObj;
+          candidate = {
+            ...seed,
+            niche: resolvedNiche,
+            city: `${city}`
+          };
+        }
+      }
+
+      // Если уникальные карточки исчерпаны, сбрасываем кэш повторов и начинаем новый чистый круг
+      if (!candidate) {
+        state.seenKeys = [];
+        seenSet.clear();
+        const freshSeed = getUniqueSeed(nicheObj.label, city, seenSet) || {
+          source: "Сайт компании",
+          brand: "Этажи",
+          name: `Этажи (${city})`,
+          address: city,
+          site: "https://www.etagi.com",
+          phone: "",
+          waDigits: "",
+          tgHandle: "",
+          email: ""
+        };
+        candidate = { ...freshSeed, niche: nicheObj.label, city };
+        showToast("Все компании пройдены — запущен новый цикл");
       }
 
       let verifiedSite = "";
       let phone = candidate.phone || "";
       let waDigits = candidate.waDigits || "";
       let tgHandle = candidate.tgHandle || "";
+      let email = candidate.email || "";
 
       if (candidate.site) {
-        setLog(`Захожу на ${candidate.site} — извлекаю номер телефона и Telegram...`);
+        setLog(`Захожу на ${candidate.site} — проверяю контакты (WA, TG, Email)...`);
         const scraped = await scrapeContactsFromSite(candidate.site);
         if (scraped.alive) {
           verifiedSite = candidate.site;
@@ -1582,44 +1701,46 @@
             waDigits = scraped.waDigits;
             phone = scraped.phone || formatDisplayPhone(scraped.waDigits);
           }
-          if (scraped.tgHandle) {
-            tgHandle = scraped.tgHandle;
-          }
+          if (scraped.tgHandle) tgHandle = scraped.tgHandle;
+          if (scraped.email) email = scraped.email;
         }
       }
 
       const chosen = {
         source: candidate.source,
-        niche: nicheObj.label,
+        niche: candidate.niche,
         city,
+        brand: candidate.brand || candidate.name,
         name: candidate.name,
         address: candidate.address,
         site: verifiedSite,
         phone,
         waDigits,
-        tgHandle
+        tgHandle,
+        email
       };
 
-      const key = `${chosen.name.toLowerCase()}|${city.toLowerCase()}`;
-      seenSet.add(key);
-      state.seenKeys.push(key);
+      const uKey = buildUniqueKey(chosen);
+      seenSet.add(uKey);
+      state.seenKeys.push(uKey);
 
       chosen.pitch = buildPitch(chosen);
       state.history.unshift(chosen);
       saveState();
       updateBadges();
 
+      currentLead = chosen;
       currentPitch = chosen.pitch;
-      const { tgUrl, waUrl } = buildLinks(chosen, chosen.pitch);
+      const links = buildLinks(chosen, chosen.pitch);
 
-      badgeEl.textContent = waDigits ? `WA: +${waDigits}` : (verifiedSite ? "Сайт найден" : "Без сайта");
-      setLog(
-        waDigits
-          ? `Взят реальный номер ${phone} со страницы ${verifiedSite || chosen.name} — готов к открытию в WhatsApp.`
-          : `Карточка «${chosen.name}» добавлена (${verifiedSite ? "сайт проверен" : "сайт не найден"}).`
-      );
+      if (waDigits) badgeEl.textContent = `WA: +${waDigits}`;
+      else if (tgHandle) badgeEl.textContent = `TG: @${tgHandle}`;
+      else if (email) badgeEl.textContent = "Email найден";
+      else badgeEl.textContent = "Через поиск";
 
-      renderLeadCard({ ...chosen, tgUrl, waUrl });
+      setLog(`Добавлена уникальная компания «${chosen.name}» (${city}).`);
+
+      renderLeadCard({ ...chosen, ...links });
       renderHistory();
 
       btn.classList.remove("loading");
