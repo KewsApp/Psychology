@@ -43,7 +43,6 @@
       min-height: 100vh;
     }
 
-    /* Ambient Motion Background */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -106,7 +105,6 @@
       width: 100%;
     }
 
-    /* Header */
     .header {
       display: flex;
       align-items: center;
@@ -188,7 +186,6 @@
       white-space: nowrap;
     }
 
-    /* Tabs */
     .tabs {
       margin-top: 12px;
       display: grid;
@@ -230,7 +227,6 @@
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Control Panel */
     .panel {
       margin-top: 12px;
       padding: 14px;
@@ -352,7 +348,6 @@
       word-break: break-word;
     }
 
-    /* Lead Card */
     .card {
       margin-top: 14px;
       padding: 18px 16px;
@@ -556,7 +551,6 @@
       box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
     }
 
-    /* History List */
     .history-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -628,7 +622,6 @@
       cursor: pointer;
     }
 
-    /* Toast & Custom Modal */
     .toast {
       position: fixed;
       left: 50%;
@@ -792,7 +785,7 @@
           <input type="text" id="pitchNoSite" oninput="saveTemplates()" />
         </div>
         <div class="status-log">
-          Переменные: <code>{name}</code>, <code>{city}</code>, <code>{niche}</code>. Сообщение автоматически подставляется в ссылки <code>t.me/...?text=...</code> и <code>whatsapp://send?phone=...&text=...</code>.
+          Переменные: <code>{name}</code>, <code>{city}</code>, <code>{niche}</code>. Сообщение автоматически подставляется в ссылки <code>t.me/...?text=...</code> и <code>wa.me/...?text=...</code>.
         </div>
         <button class="btn-secondary" onclick="resetTemplates()">↺ Вернуть стандартный текст</button>
       </div>
@@ -810,13 +803,27 @@
   </div>
 
   <script>
+    window.addEventListener("error", (ev) => {
+      try {
+        const logEl = document.getElementById("statusLog");
+        if (logEl) logEl.textContent = "Перехвачена ошибка: " + (ev.message || "unknown");
+      } catch (_) {}
+    });
+
+    window.addEventListener("unhandledrejection", (ev) => {
+      try {
+        const logEl = document.getElementById("statusLog");
+        if (logEl) logEl.textContent = "Перехвачен сбой запроса: " + (ev.reason && ev.reason.message ? ev.reason.message : "network");
+      } catch (_) {}
+    });
+
     const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tgApp) {
       tgApp.ready();
       tgApp.expand();
     }
 
-    const STORAGE_KEY = "leadpulse_netlify_v3";
+    const STORAGE_KEY = "leadpulse_netlify_v4";
 
     const OVERPASS_MIRRORS = [
       "https://overpass-api.de/api/interpreter",
@@ -1092,8 +1099,6 @@
       return handle;
     }
 
-    // Возвращает номер для WhatsApp только если он похож на мобильный РФ (+7 9XX...)
-    // или международный мобильный, отсеивая городские номера (+7 495...).
     function normalizeWaPhone(raw) {
       let digits = String(raw || "").replace(/\D+/g, "");
       if (digits.length === 10 && digits.startsWith("9")) digits = "7" + digits;
@@ -1229,47 +1234,31 @@
         ? `https://t.me/${item.tgHandle}?text=${encoded}`
         : "";
 
-      // Прямой вызов whatsapp://send открывает диалог напрямую в клиенте, минуя wa.me и экран пересылки
       const waUrl = item.waDigits
-        ? `whatsapp://send?phone=${item.waDigits}&text=${encoded}`
+        ? `https://wa.me/${item.waDigits}?text=${encoded}`
         : "";
 
-      const waFallbackUrl = item.waDigits
-        ? `https://api.whatsapp.com/send?phone=${item.waDigits}&text=${encoded}`
-        : "";
-
-      return { tgUrl, waUrl, waFallbackUrl };
+      return { tgUrl, waUrl };
     }
 
-    function openExternal(url, fallbackUrl = "") {
+    function openExternal(url) {
       if (!url) return;
 
-      if (url.startsWith("whatsapp://")) {
-        window.location.href = url;
-        if (fallbackUrl) {
-          setTimeout(() => {
-            if (!document.hidden) {
-              if (tgApp && typeof tgApp.openLink === "function") {
-                tgApp.openLink(fallbackUrl, { try_instant_view: false });
-              } else {
-                window.open(fallbackUrl, "_blank", "noopener,noreferrer");
-              }
-            }
-          }, 800);
+      try {
+        if (url.includes("t.me/") && tgApp && typeof tgApp.openTelegramLink === "function") {
+          tgApp.openTelegramLink(url);
+          return;
         }
-        return;
-      }
 
-      if (url.includes("t.me/") && tgApp && typeof tgApp.openTelegramLink === "function") {
-        tgApp.openTelegramLink(url);
-        return;
-      }
+        if (tgApp && typeof tgApp.openLink === "function") {
+          tgApp.openLink(url);
+          return;
+        }
+      } catch (_) {}
 
-      if (tgApp && typeof tgApp.openLink === "function") {
-        tgApp.openLink(url);
-      } else {
+      try {
         window.open(url, "_blank", "noopener,noreferrer");
-      }
+      } catch (_) {}
     }
 
     function copyText(text) {
@@ -1359,7 +1348,7 @@
 
           <div class="actions">
             <button class="${tgBtnClass}" onclick="openExternal('${escapeJs(lead.tgUrl)}')">💬 Telegram чат</button>
-            <button class="${waBtnClass}" onclick="openExternal('${escapeJs(lead.waUrl)}', '${escapeJs(lead.waFallbackUrl)}')">🟢 WhatsApp чат</button>
+            <button class="${waBtnClass}" onclick="openExternal('${escapeJs(lead.waUrl)}')">🟢 WhatsApp чат</button>
             <button class="${siteBtnClass}" onclick="openExternal('${escapeJs(lead.site)}')">🌐 Открыть сайт</button>
             <button class="btn-action btn-copy" onclick="copyText(currentPitch)">📋 Копировать текст</button>
             <button class="btn-action btn-next-wide" onclick="runParse()">➡️ Следующая ниша / город</button>
@@ -1376,7 +1365,7 @@
       }
 
       box.innerHTML = state.history.map((item, idx) => {
-        const { tgUrl, waUrl, waFallbackUrl } = buildLinks(item, item.pitch);
+        const { tgUrl, waUrl } = buildLinks(item, item.pitch);
         return `
           <div class="history-item">
             <div class="history-title">${escapeHtml(item.name)}</div>
@@ -1393,7 +1382,7 @@
               <button class="mini-btn" onclick="openHistoryCard(${idx})">Открыть карточку</button>
               <button class="mini-btn" onclick="copyText(${JSON.stringify(item.pitch)})">Копировать текст</button>
               ${tgUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(tgUrl)}')">TG</button>` : ""}
-              ${waUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(waUrl)}', '${escapeJs(waFallbackUrl)}')">WA</button>` : ""}
+              ${waUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(waUrl)}')">WA</button>` : ""}
             </div>
           </div>
         `;
@@ -1404,9 +1393,9 @@
       const item = state.history[idx];
       if (!item) return;
       currentPitch = item.pitch;
-      const { tgUrl, waUrl, waFallbackUrl } = buildLinks(item, item.pitch);
+      const { tgUrl, waUrl } = buildLinks(item, item.pitch);
       switchTab("parse");
-      renderLeadCard({ ...item, tgUrl, waUrl, waFallbackUrl });
+      renderLeadCard({ ...item, tgUrl, waUrl });
     }
 
     function askClearHistory() {
@@ -1536,9 +1525,9 @@
       updateBadges();
 
       currentPitch = chosen.pitch;
-      const { tgUrl, waUrl, waFallbackUrl } = buildLinks(chosen, chosen.pitch);
+      const { tgUrl, waUrl } = buildLinks(chosen, chosen.pitch);
 
-      renderLeadCard({ ...chosen, tgUrl, waUrl, waFallbackUrl });
+      renderLeadCard({ ...chosen, tgUrl, waUrl });
       renderHistory();
 
       btn.classList.remove("loading");
