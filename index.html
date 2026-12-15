@@ -3,23 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>LeadPulse Mini App — Живой поиск</title>
+  <title>LeadPulse Pro — Mini App Парсер Компаний РФ</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-dark: #070812;
-      --bg-card: rgba(17, 20, 42, 0.85);
-      --bg-card-2: rgba(25, 29, 62, 0.92);
-      --border-glow: rgba(139, 92, 246, 0.38);
+      --bg-dark: #060711;
+      --bg-surface: rgba(16, 20, 42, 0.86);
+      --bg-surface-2: rgba(24, 29, 60, 0.92);
+      --bg-surface-3: rgba(10, 13, 29, 0.92);
+      --border-purple: rgba(139, 92, 246, 0.38);
+      --border-blue: rgba(56, 189, 248, 0.34);
+      --border-subtle: rgba(148, 163, 184, 0.16);
       --neon-purple: #8b5cf6;
+      --neon-violet: #a855f7;
       --neon-blue: #38bdf8;
       --neon-cyan: #22d3ee;
+      --neon-green: #22c55e;
+      --neon-amber: #f59e0b;
+      --neon-rose: #fb7185;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
+      --text-dim: #64748b;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       margin: 0;
@@ -33,43 +45,70 @@
       min-height: 100vh;
     }
 
+    /* Ambient Motion Background */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
-      background: radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.18), transparent 45%),
-                  radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.16), transparent 45%),
-                  var(--bg-dark);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(139, 92, 246, 0.20), transparent 46%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.17), transparent 46%),
+        radial-gradient(circle at 50% 92%, rgba(168, 85, 247, 0.14), transparent 52%),
+        var(--bg-dark);
     }
 
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(55px);
-      opacity: 0.5;
-      animation: floatOrb 9s ease-in-out infinite alternate;
+      filter: blur(60px);
+      opacity: 0.52;
+      animation: driftOrb 10s ease-in-out infinite alternate;
     }
 
-    .orb-1 { width: 220px; height: 220px; top: -50px; left: -40px; background: rgba(139, 92, 246, 0.45); }
-    .orb-2 { width: 240px; height: 240px; top: 25%; right: -70px; background: rgba(56, 189, 248, 0.38); animation-delay: -3s; }
+    .orb-1 {
+      width: 240px;
+      height: 240px;
+      top: -60px;
+      left: -50px;
+      background: rgba(139, 92, 246, 0.45);
+    }
 
-    @keyframes floatOrb {
+    .orb-2 {
+      width: 260px;
+      height: 260px;
+      top: 28%;
+      right: -80px;
+      background: rgba(56, 189, 248, 0.38);
+      animation-delay: -3.5s;
+    }
+
+    .orb-3 {
+      width: 220px;
+      height: 220px;
+      bottom: -60px;
+      left: 18%;
+      background: rgba(34, 211, 238, 0.25);
+      animation-delay: -7s;
+    }
+
+    @keyframes driftOrb {
       0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(16px, -22px) scale(1.08); }
-      100% { transform: translate(-12px, 14px) scale(0.96); }
+      50% { transform: translate(18px, -24px) scale(1.08); }
+      100% { transform: translate(-14px, 16px) scale(0.96); }
     }
 
     .app {
       position: relative;
       z-index: 1;
-      max-width: 520px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: 16px 14px 44px;
+      padding: 14px 14px 60px;
       width: 100%;
     }
 
+    /* Top Header */
     .header {
       display: flex;
       align-items: center;
@@ -77,11 +116,11 @@
       gap: 10px;
       padding: 14px 16px;
       border-radius: 20px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-glow);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-purple);
       backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 24px rgba(139, 92, 246, 0.16);
-      animation: slideDown 0.55s var(--ease-spring) both;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 26px rgba(139, 92, 246, 0.16);
+      animation: slideDown 0.5s var(--ease-spring) both;
     }
 
     @keyframes slideDown {
@@ -89,31 +128,101 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-
-    .brand-badge {
-      width: 42px; height: 42px; flex-shrink: 0; border-radius: 14px;
-      display: grid; place-items: center; font-weight: 800; font-size: 16px;
-      background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
-      box-shadow: 0 0 18px rgba(139, 92, 246, 0.55);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
 
-    .brand-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand-sub { font-size: 12px; color: var(--neon-cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.55), 0 0 30px rgba(56, 189, 248, 0.32);
+    }
 
-    .counter-pill {
-      flex-shrink: 0; padding: 6px 12px; border-radius: 999px;
-      font-size: 12px; font-weight: 600;
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--neon-cyan);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .header-stats {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .stat-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.38);
       color: var(--neon-blue);
+      white-space: nowrap;
     }
 
-    .controls {
-      margin-top: 14px; padding: 14px; border-radius: 20px;
-      background: var(--bg-card); border: 1px solid rgba(148, 163, 184, 0.16);
-      backdrop-filter: blur(14px); display: flex; flex-direction: column; gap: 12px;
-      animation: fadeUp 0.6s var(--ease-spring) 0.08s both;
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      animation: fadeUp 0.55s var(--ease-spring) 0.05s both;
+    }
+
+    .tab-btn {
+      padding: 10px 8px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s var(--ease-spring);
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.28), rgba(56, 189, 248, 0.22));
+      color: #ffffff;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      box-shadow: 0 0 18px rgba(139, 92, 246, 0.22);
     }
 
     @keyframes fadeUp {
@@ -121,46 +230,150 @@
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 400px) { .select-grid { grid-template-columns: 1fr; } }
-
-    .field label {
-      display: block; font-size: 11px; color: var(--text-muted);
-      margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.6px;
+    .view {
+      display: none;
     }
 
-    select {
-      width: 100%; padding: 10px 12px; border-radius: 13px;
-      background: rgba(9, 11, 24, 0.9); color: var(--text-main);
-      border: 1px solid rgba(139, 92, 246, 0.35); font-size: 13px; outline: none;
+    .view.active {
+      display: block;
+    }
+
+    /* Control Panel */
+    .panel {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 20px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: fadeUp 0.6s var(--ease-spring) 0.08s both;
+    }
+
+    .select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 420px) {
+      .select-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    select, input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--bg-surface-3);
+      color: var(--text-main);
+      border: 1px solid var(--border-purple);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--neon-blue);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 20, 42, 0.78);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-spring);
+    }
+
+    .chip.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
     }
 
     .rotation-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 12px; border-radius: 13px;
-      background: rgba(139, 92, 246, 0.1); border: 1px solid rgba(139, 92, 246, 0.25);
-      font-size: 12px; color: #ddd6fe;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(139, 92, 246, 0.11);
+      border: 1px solid rgba(139, 92, 246, 0.28);
+      font-size: 12px;
+      color: #e9d5ff;
     }
 
     .rotation-tag {
-      padding: 3px 8px; border-radius: 8px;
-      background: rgba(56, 189, 248, 0.18); color: var(--neon-cyan);
-      font-weight: 600; font-size: 11px; white-space: nowrap;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--neon-cyan);
+      font-weight: 700;
+      font-size: 11px;
+      white-space: nowrap;
     }
 
-    .btn-parse {
-      position: relative; width: 100%; padding: 14px 18px; border: none; border-radius: 16px;
-      cursor: pointer; font-size: 15px; font-weight: 700; color: #fff;
+    .btn-primary {
+      position: relative;
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
       background: linear-gradient(120deg, var(--neon-purple), #6366f1, var(--neon-blue));
-      box-shadow: 0 8px 26px rgba(139, 92, 246, 0.45);
-      transition: transform 0.22s var(--ease-spring);
+      background-size: 200% 200%;
+      box-shadow: 0 8px 26px rgba(139, 92, 246, 0.45), 0 0 24px rgba(56, 189, 248, 0.26);
+      transition: transform 0.22s var(--ease-spring), background-position 0.5s ease, box-shadow 0.25s ease;
       overflow: hidden;
     }
 
-    .btn-parse:active { transform: scale(0.97); }
-    .btn-parse.loading { pointer-events: none; opacity: 0.9; }
-    .btn-parse.loading::after {
-      content: ""; position: absolute; inset: 0;
+    .btn-primary:hover {
+      background-position: 100% 0;
+      box-shadow: 0 10px 30px rgba(139, 92, 246, 0.6), 0 0 32px rgba(56, 189, 248, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary.loading {
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .btn-primary.loading::after {
+      content: "";
+      position: absolute;
+      inset: 0;
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
       animation: shimmer 1.1s infinite;
     }
@@ -170,11 +383,25 @@
       to { transform: translateX(100%); }
     }
 
+    .status-log {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(8, 11, 24, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      word-break: break-word;
+    }
+
+    /* Lead Card */
     .card {
-      margin-top: 16px; padding: 18px 16px; border-radius: 22px;
-      background: var(--bg-card); border: 1px solid rgba(139, 92, 246, 0.35);
+      margin-top: 14px;
+      padding: 18px 16px;
+      border-radius: 22px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-purple);
       backdrop-filter: blur(16px);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 28px rgba(139, 92, 246, 0.15);
       animation: cardPop 0.5s var(--ease-spring) both;
     }
 
@@ -183,137 +410,459 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
 
-    .pill { padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .pill-source { background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.35); color: var(--neon-cyan); }
-    .pill-niche { background: rgba(168, 85, 247, 0.18); border: 1px solid rgba(168, 85, 247, 0.38); color: #e9d5ff; }
-    .pill-city { background: rgba(148, 163, 184, 0.14); border: 1px solid rgba(148, 163, 184, 0.25); color: #cbd5e1; }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .pill-source {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      color: var(--neon-cyan);
+    }
+
+    .pill-niche {
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      color: #e9d5ff;
+    }
+
+    .pill-city {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #cbd5e1;
+    }
+
+    .pill-live {
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.38);
+      color: #86efac;
+    }
 
     .company-name {
-      font-size: 20px; font-weight: 800; line-height: 1.25; margin: 4px 0 12px;
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin: 6px 0 12px;
       background: linear-gradient(90deg, #ffffff, #c4b5fd, #7dd3fc);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      word-break: break-word;
     }
 
     .info-box {
-      display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 15px;
-      background: var(--bg-card-2); border: 1px solid rgba(148, 163, 184, 0.14); font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 15px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
     }
 
-    .info-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; word-break: break-word; }
-    .info-key { color: var(--text-muted); flex-shrink: 0; }
-    .info-val { text-align: right; font-weight: 600; color: var(--text-main); }
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      word-break: break-word;
+    }
 
-    .site-link { color: var(--neon-blue); text-decoration: none; border-bottom: 1px dashed rgba(56, 189, 248, 0.55); }
+    .info-key {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .info-val {
+      text-align: right;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .site-link {
+      color: var(--neon-blue);
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.55);
+    }
 
     .pitch-box {
-      margin-top: 14px; padding: 13px 14px; border-radius: 16px;
-      background: rgba(9, 12, 28, 0.85); border: 1px solid rgba(56, 189, 248, 0.28);
+      margin-top: 14px;
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--bg-surface-3);
+      border: 1px solid rgba(56, 189, 248, 0.28);
     }
 
     .pitch-label {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
-      color: var(--neon-cyan); margin-bottom: 7px; font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--neon-cyan);
+      margin-bottom: 7px;
+      font-weight: 700;
     }
 
-    .pitch-text { font-size: 13.5px; line-height: 1.48; color: #f1f5f9; white-space: pre-wrap; word-break: break-word; }
+    .pitch-text {
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
 
-    .actions { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .actions {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
 
     .btn-action {
-      display: flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 12px; border-radius: 14px; font-size: 13px; font-weight: 700;
-      border: 1px solid transparent; cursor: pointer; transition: transform 0.2s var(--ease-spring);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), opacity 0.2s ease;
       text-align: center;
     }
 
-    .btn-action:active { transform: scale(0.96); }
-    .btn-tg { background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.22)); border-color: rgba(56, 189, 248, 0.45); color: #e0f2fe; }
-    .btn-wa { background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.16)); border-color: rgba(34, 197, 94, 0.45); color: #dcfce7; }
-    .btn-site { background: rgba(139, 92, 246, 0.18); border-color: rgba(139, 92, 246, 0.42); color: #ede9fe; }
-    .btn-copy { background: rgba(148, 163, 184, 0.14); border-color: rgba(148, 163, 184, 0.28); color: #f8fafc; }
-    .btn-disabled { opacity: 0.38; pointer-events: none; }
-    .btn-next-wide { grid-column: 1 / -1; background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue)); color: #fff; font-size: 14px; padding: 13px 16px; }
-
-    .toast {
-      position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 24px); z-index: 50;
-      padding: 10px 16px; border-radius: 999px; background: rgba(15, 23, 42, 0.96);
-      border: 1px solid var(--neon-blue); color: #f8fafc; font-size: 13px; font-weight: 600;
-      opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
-      max-width: 90vw; text-align: center;
+    .btn-action:active {
+      transform: scale(0.96);
     }
 
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .btn-tg {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(139, 92, 246, 0.22));
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+    }
+
+    .btn-wa {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.22), rgba(16, 185, 129, 0.16));
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #dcfce7;
+    }
+
+    .btn-site {
+      background: rgba(139, 92, 246, 0.18);
+      border-color: rgba(139, 92, 246, 0.42);
+      color: #ede9fe;
+    }
+
+    .btn-copy {
+      background: rgba(148, 163, 184, 0.14);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #f8fafc;
+    }
+
+    .btn-disabled {
+      opacity: 0.34;
+      pointer-events: none;
+    }
+
+    .btn-next-wide {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+      color: #ffffff;
+      font-size: 14px;
+      padding: 13px 16px;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
+    }
+
+    /* History List */
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border-blue);
+      background: rgba(56, 189, 248, 0.14);
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(251, 113, 133, 0.4);
+      background: rgba(251, 113, 133, 0.14);
+      color: #fecdd3;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .history-item {
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: var(--neon-cyan);
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .mini-btn {
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-purple);
+      background: rgba(139, 92, 246, 0.16);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Toast & Custom Modal */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translate(-50%, 24px);
+      z-index: 50;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--neon-blue);
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.35s var(--ease-spring);
+      max-width: 92vw;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), 0 0 20px rgba(56, 189, 248, 0.32);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
 
     .modal-backdrop {
-      position: fixed; inset: 0; z-index: 60; background: rgba(3, 4, 10, 0.72);
-      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 4, 10, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
 
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
 
     .modal-card {
-      width: 100%; max-width: 380px; padding: 18px; border-radius: 20px;
-      background: #10142c; border: 1px solid var(--neon-purple);
+      width: 100%;
+      max-width: 400px;
+      padding: 18px;
+      border-radius: 20px;
+      background: #10142c;
+      border: 1px solid var(--neon-purple);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72), 0 0 28px rgba(139, 92, 246, 0.3);
     }
 
-    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
-    .modal-body { font-size: 13px; color: var(--text-muted); line-height: 1.45; margin-bottom: 14px; }
-    .modal-btn { width: 100%; padding: 11px; border-radius: 12px; border: none; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue)); cursor: pointer; }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      white-space: pre-line;
+    }
+
+    .modal-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+      cursor: pointer;
+    }
+
+    .modal-btn-cancel {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(148, 163, 184, 0.14);
+      color: #f8fafc;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="ambient-bg">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
   </div>
 
   <div class="app">
     <header class="header">
       <div class="brand">
-        <div class="brand-badge">LP</div>
+        <div class="brand-logo">LP</div>
         <div style="min-width:0;">
-          <div class="brand-title">LeadPulse Mini App</div>
-          <div class="brand-sub">OSM • Web • Проверка сайтов</div>
+          <div class="brand-title">LeadPulse Pro</div>
+          <div class="brand-sub">Ниши • Города РФ • Живые контакты</div>
         </div>
       </div>
-      <div class="counter-pill" id="parsedCounter">Найдено: 0</div>
+      <div class="header-stats">
+        <div class="stat-badge" id="foundBadge">Найдено: 0</div>
+        <div class="stat-sub" id="stepBadge">Шаг: 0</div>
+      </div>
     </header>
 
-    <section class="controls">
-      <div class="select-grid">
-        <div class="field">
-          <label for="nicheSelect">Ниша (чередуется)</label>
-          <select id="nicheSelect"></select>
+    <nav class="tabs">
+      <button class="tab-btn active" id="tabParse" onclick="switchTab('parse')">⚡ Парсер</button>
+      <button class="tab-btn" id="tabHistory" onclick="switchTab('history')">📋 База (<span id="histCount">0</span>)</button>
+      <button class="tab-btn" id="tabSettings" onclick="switchTab('settings')">⚙️ Шаблон</button>
+    </nav>
+
+    <!-- VIEW 1: PARSER -->
+    <section class="view active" id="viewParse">
+      <div class="panel">
+        <div class="select-grid">
+          <div class="field">
+            <label for="nicheSelect">Ниша (чередуется)</label>
+            <select id="nicheSelect"></select>
+          </div>
+          <div class="field">
+            <label for="citySelect">Город РФ</label>
+            <select id="citySelect"></select>
+          </div>
         </div>
-        <div class="field">
-          <label for="citySelect">Город РФ</label>
-          <select id="citySelect"></select>
+
+        <div class="filter-chips">
+          <button class="chip active" id="chipAll" onclick="setContactFilter('all')">Все найденные</button>
+          <button class="chip" id="chipTg" onclick="setContactFilter('tg')">Только с Telegram</button>
+          <button class="chip" id="chipPhoneWa" onclick="setContactFilter('phone_wa')">Только с тел./WA</button>
+          <button class="chip" id="chipSite" onclick="setContactFilter('site')">Только с живым сайтом</button>
+        </div>
+
+        <div class="rotation-bar">
+          <span id="rotationStatus">Готов к запуску по нишам и городам РФ</span>
+          <span class="rotation-tag" id="mirrorBadge">Multi-Mirror</span>
+        </div>
+
+        <button class="btn-primary" id="parseBtn" onclick="runParse()">
+          ⚡ Найти следующую компанию
+        </button>
+
+        <div class="status-log" id="statusLog">
+          Диагностика: ожидаю запуск. Показываются только реальные контакты и живые сайты без фейков.
         </div>
       </div>
 
-      <div class="rotation-bar">
-        <span id="rotationStatus">Режим: авто-чередование всех ниш и городов РФ</span>
-        <span class="rotation-tag" id="sourceBadge">Живой поиск</span>
-      </div>
-
-      <button class="btn-parse" id="parseBtn" onclick="runParse()">
-        ⚡ Найти живую компанию
-      </button>
+      <main id="cardContainer"></main>
     </section>
 
-    <main id="cardContainer"></main>
+    <!-- VIEW 2: HISTORY / DATABASE -->
+    <section class="view" id="viewHistory">
+      <div class="panel">
+        <div class="history-toolbar">
+          <button class="btn-secondary" onclick="exportCsv()">⬇️ Скачать CSV</button>
+          <button class="btn-danger" onclick="askClearHistory()">🗑 Очистить базу</button>
+        </div>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MESSAGE TEMPLATE SETTINGS -->
+    <section class="view" id="viewSettings">
+      <div class="panel">
+        <div class="field">
+          <label for="pitchWithSite">Текст сообщения, если у компании есть сайт</label>
+          <input type="text" id="pitchWithSite" oninput="saveTemplates()" />
+        </div>
+        <div class="field">
+          <label for="pitchNoSite">Текст сообщения, если сайта нет</label>
+          <input type="text" id="pitchNoSite" oninput="saveTemplates()" />
+        </div>
+        <div class="status-log">
+          Переменные: <code>{name}</code> — название компании, <code>{city}</code> — город, <code>{niche}</code> — ниша. Текст автоматически подставляется в ссылки <code>t.me/...?text=...</code> и <code>wa.me/...?text=...</code>.
+        </div>
+        <button class="btn-secondary" onclick="resetTemplates()">↺ Вернуть стандартный текст</button>
+      </div>
+    </section>
   </div>
 
   <div class="toast" id="toast"></div>
 
-  <div class="modal-backdrop" id="infoModal">
+  <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal-card">
       <div class="modal-title" id="modalTitle">Уведомление</div>
       <div class="modal-body" id="modalBody"></div>
-      <button class="modal-btn" onclick="closeModal()">Понятно</button>
+      <div class="modal-row" id="modalActions"></div>
     </div>
   </div>
 
@@ -324,40 +873,159 @@
       tgApp.expand();
     }
 
+    const STORAGE_KEY = "leadpulse_pro_state_v1";
+
+    const OVERPASS_MIRRORS = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://maps.mail.ru/osm/tools/overpass/api/interpreter"
+    ];
+
     const NICHES = [
-      { label: "Студия эпиляции и депиляции", key: "эпиляц|депиляц|лазер|шугаринг" },
-      { label: "Застройщик ЖК и коттеджей", key: "застройщик|девелопер|коттедж|жилой комплекс" },
-      { label: "Студия детейлинга авто", key: "детейлинг|полировк|химчистк|автомойк" },
-      { label: "Частная стоматология", key: "стоматолог|дента|dental|имплант" },
-      { label: "Кофейня или пекарня", key: "кофейн|кофе|пекарн|булочн" },
-      { label: "Фитнес-клуб или студия", key: "фитнес|fitness|тренажер|пилатес|йога" },
-      { label: "Салон красоты или барбершоп", key: "барбер|barber|салон красоты|маникюр|брови" },
-      { label: "Автосервис или СТО", key: "автосервис|авторемонт|шиномонтаж|сто" },
-      { label: "Агентство недвижимости", key: "недвижим|риэлтор|estate|realty" },
-      { label: "Студия ремонта квартир", key: "ремонт|отделк|интерьер|дизайн" },
-      { label: "Ресторан или доставка еды", key: "ресторан|доставк|суши|пицц|кухн" },
-      { label: "Клиника косметологии", key: "косметолог|эстетик|клиника красоты" }
+      {
+        label: "Студия эпиляции и депиляции",
+        key: "эпиляц|депиляц|лазер|шугаринг|epil|laser"
+      },
+      {
+        label: "Застройщик ЖК и коттеджей",
+        key: "застройщик|девелопер|коттедж|жилой комплекс|квартал"
+      },
+      {
+        label: "Студия детейлинга авто",
+        key: "детейлинг|полировк|химчистк|автомойк|detailing"
+      },
+      {
+        label: "Частная стоматология",
+        key: "стоматолог|дента|dental|имплант|зубн"
+      },
+      {
+        label: "Кофейня или пекарня",
+        key: "кофейн|кофе|пекарн|булочн|coffee|espresso"
+      },
+      {
+        label: "Фитнес-клуб или студия",
+        key: "фитнес|fitness|тренажер|пилатес|йога|gym"
+      },
+      {
+        label: "Салон красоты или барбершоп",
+        key: "барбер|barber|салон красоты|маникюр|брови|beauty"
+      },
+      {
+        label: "Автосервис или СТО",
+        key: "автосервис|авторемонт|шиномонтаж|сто|автотехцентр"
+      },
+      {
+        label: "Агентство недвижимости",
+        key: "недвижим|риэлтор|estate|realty|ипотек"
+      },
+      {
+        label: "Студия ремонта квартир",
+        key: "ремонт|отделк|интерьер|дизайн|евроремонт"
+      },
+      {
+        label: "Ресторан или доставка еды",
+        key: "ресторан|доставк|суши|пицц|кухн|гриль"
+      },
+      {
+        label: "Клиника косметологии",
+        key: "косметолог|эстетик|клиника красоты|омоложен"
+      }
     ];
 
     const RF_CITIES = [
-      "Москва", "Санкт-Петербург", "Казань", "Екатеринбург", "Новосибирск",
-      "Нижний Новгород", "Краснодар", "Самара", "Уфа", "Ростов-на-Дону",
-      "Красноярск", "Воронеж", "Пермь", "Волгоград", "Тюмень",
-      "Челябинск", "Сочи", "Калининград"
+      "Москва",
+      "Санкт-Петербург",
+      "Казань",
+      "Екатеринбург",
+      "Новосибирск",
+      "Нижний Новгород",
+      "Краснодар",
+      "Самара",
+      "Уфа",
+      "Ростов-на-Дону",
+      "Красноярск",
+      "Воронеж",
+      "Пермь",
+      "Волгоград",
+      "Тюмень",
+      "Челябинск",
+      "Сочи",
+      "Калининград",
+      "Омск",
+      "Саратов",
+      "Тольятти",
+      "Ижевск",
+      "Барнаул",
+      "Иркутск"
     ];
 
     const SKIP_DOMAINS = [
-      "uslugi.yandex.", "yandex.ru/maps", "2gis.ru", "avito.ru", "profi.ru",
-      "youdo.com", "zoon.ru", "flamp.ru", "wikipedia.org", "vk.com", "dzen.ru",
-      "hh.ru", "cian.ru", "domclick.ru", "rusprofile.ru", "list-org.com"
+      "uslugi.yandex.",
+      "yandex.ru/maps",
+      "yandex.ru/search",
+      "2gis.ru",
+      "avito.ru",
+      "profi.ru",
+      "youdo.com",
+      "zoon.ru",
+      "flamp.ru",
+      "spravker.",
+      "list-org.com",
+      "rusprofile.ru",
+      "checko.ru",
+      "wikipedia.org",
+      "vk.com",
+      "dzen.ru",
+      "hh.ru",
+      "cian.ru",
+      "domclick.ru",
+      "tripadvisor."
     ];
 
-    let nicheCursor = 0;
-    let cityCursor = 0;
-    let parsedCount = 0;
+    const DEFAULT_PITCH_WITH_SITE =
+      "Здравствуйте! Посмотрел сайт «{name}» ({city}) — интересно посмотреть концепт обновления с плавной анимацией, адаптацией под телефон и ИИ-ботом для заявок?";
+
+    const DEFAULT_PITCH_NO_SITE =
+      "Здравствуйте! У «{name}» ({city}, {niche}) актуально посмотреть пример современного сайта с ИИ-ботом для приёма заявок?";
+
+    let state = {
+      nicheCursor: 0,
+      cityCursor: 0,
+      stepCount: 0,
+      contactFilter: "all",
+      pitchWithSite: DEFAULT_PITCH_WITH_SITE,
+      pitchNoSite: DEFAULT_PITCH_NO_SITE,
+      seenKeys: [],
+      history: []
+    };
+
     let currentPitch = "";
     let isBusy = false;
-    const seenKeys = new Set();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            seenKeys: Array.isArray(parsed.seenKeys) ? parsed.seenKeys : [],
+            history: Array.isArray(parsed.history) ? parsed.history : []
+          };
+        }
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ...state,
+          seenKeys: state.seenKeys.slice(-2500),
+          history: state.history.slice(0, 300)
+        }));
+      } catch (_) {}
+    }
 
     function initSelectors() {
       const nSel = document.getElementById("nicheSelect");
@@ -389,24 +1057,109 @@
 
       nSel.value = "__AUTO__";
       cSel.value = "__AUTO__";
+
+      document.getElementById("pitchWithSite").value = state.pitchWithSite || DEFAULT_PITCH_WITH_SITE;
+      document.getElementById("pitchNoSite").value = state.pitchNoSite || DEFAULT_PITCH_NO_SITE;
+      updateBadges();
+      renderHistory();
+    }
+
+    function updateBadges() {
+      document.getElementById("foundBadge").textContent = `Найдено: ${state.history.length}`;
+      document.getElementById("stepBadge").textContent = `Шаг: ${state.stepCount}`;
+      document.getElementById("histCount").textContent = String(state.history.length);
+    }
+
+    function switchTab(tabName) {
+      ["parse", "history", "settings"].forEach((name) => {
+        document.getElementById("tab" + capitalize(name)).classList.toggle("active", name === tabName);
+        document.getElementById("view" + capitalize(name)).classList.toggle("active", name === tabName);
+      });
+      if (tabName === "history") {
+        renderHistory();
+      }
+    }
+
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    function setContactFilter(mode) {
+      state.contactFilter = mode;
+      saveState();
+      const map = {
+        all: "chipAll",
+        tg: "chipTg",
+        phone_wa: "chipPhoneWa",
+        site: "chipSite"
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle("active", k === mode);
+      });
+    }
+
+    function saveTemplates() {
+      state.pitchWithSite = document.getElementById("pitchWithSite").value.trim() || DEFAULT_PITCH_WITH_SITE;
+      state.pitchNoSite = document.getElementById("pitchNoSite").value.trim() || DEFAULT_PITCH_NO_SITE;
+      saveState();
+    }
+
+    function resetTemplates() {
+      state.pitchWithSite = DEFAULT_PITCH_WITH_SITE;
+      state.pitchNoSite = DEFAULT_PITCH_NO_SITE;
+      document.getElementById("pitchWithSite").value = DEFAULT_PITCH_WITH_SITE;
+      document.getElementById("pitchNoSite").value = DEFAULT_PITCH_NO_SITE;
+      saveState();
+      showToast("Шаблоны восстановлены");
+    }
+
+    function setLog(text) {
+      document.getElementById("statusLog").textContent = text;
     }
 
     function showToast(text) {
       const el = document.getElementById("toast");
       el.textContent = text;
       el.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    function openModal(title, body) {
+    function openModal(title, body, onConfirm = null) {
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalBody").textContent = body;
-      document.getElementById("infoModal").classList.add("open");
+      const act = document.getElementById("modalActions");
+      act.innerHTML = "";
+
+      if (typeof onConfirm === "function") {
+        const cancelBtn = document.createElement("button");
+        cancelBtn.className = "modal-btn-cancel";
+        cancelBtn.textContent = "Отмена";
+        cancelBtn.onclick = closeModal;
+
+        const okBtn = document.createElement("button");
+        okBtn.className = "modal-btn";
+        okBtn.textContent = "Подтвердить";
+        okBtn.onclick = () => {
+          closeModal();
+          onConfirm();
+        };
+
+        act.appendChild(cancelBtn);
+        act.appendChild(okBtn);
+      } else {
+        const okBtn = document.createElement("button");
+        okBtn.className = "modal-btn";
+        okBtn.textContent = "Понятно";
+        okBtn.onclick = closeModal;
+        act.appendChild(okBtn);
+      }
+
+      document.getElementById("modalBackdrop").classList.add("open");
     }
 
     function closeModal() {
-      document.getElementById("infoModal").classList.remove("open");
+      document.getElementById("modalBackdrop").classList.remove("open");
     }
 
     function pickNicheAndCity() {
@@ -414,29 +1167,31 @@
       const cSelVal = document.getElementById("citySelect").value;
 
       const nicheObj = nSelVal === "__AUTO__"
-        ? NICHES[nicheCursor++ % NICHES.length]
+        ? NICHES[state.nicheCursor++ % NICHES.length]
         : (NICHES.find((x) => x.label === nSelVal) || NICHES[0]);
 
       const city = cSelVal === "__AUTO__"
-        ? RF_CITIES[cityCursor++ % RF_CITIES.length]
+        ? RF_CITIES[state.cityCursor++ % RF_CITIES.length]
         : cSelVal;
 
       return { nicheObj, city };
     }
 
     function isBadUrl(url) {
-      const low = (url || "").toLowerCase();
-      return !low.startsWith("http") || SKIP_DOMAINS.some((b) => low.includes(b));
+      const low = (url || "").toLowerCase().trim();
+      if (!low.startsWith("http://") && !low.startsWith("https://")) return true;
+      return SKIP_DOMAINS.some((bad) => low.includes(bad));
     }
 
     function normalizeTgHandle(raw) {
       if (!raw) return "";
-      const cleaned = String(raw).trim()
+      const handle = String(raw)
+        .trim()
         .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, "")
         .replace(/^@/, "")
         .split(/[/?#]/)[0];
-      if (!cleaned || ["share", "joinchat", "s"].includes(cleaned.toLowerCase())) return "";
-      return cleaned;
+      if (!handle || ["share", "joinchat", "s"].includes(handle.toLowerCase())) return "";
+      return handle;
     }
 
     function normalizeWaPhone(raw) {
@@ -460,71 +1215,132 @@
       }
     }
 
-    async function fetchOsmCandidates(nicheObj, city) {
+    async function getCityBBox(city) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
       try {
-        const geoRes = await fetch(
+        const res = await fetch(
           `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(city + ", Россия")}&format=json&limit=1`,
-          { headers: { "Accept": "application/json" } }
+          {
+            headers: { "Accept": "application/json" },
+            signal: ctrl.signal
+          }
         );
-        const geoData = await geoRes.json();
-        if (!Array.isArray(geoData) || !geoData[0] || !geoData[0].boundingbox) return [];
-
-        const [s, n, w, e] = geoData[0].boundingbox.map(Number);
-        const query = `
-          [out:json][timeout:12];
-          (
-            nwr["name"~"${nicheObj.key}",i](${s},${w},${n},${e});
-            nwr["brand"~"${nicheObj.key}",i](${s},${w},${n},${e});
-          );
-          out center 25;
-        `;
-
-        const ovRes = await fetch("https://overpass-api.de/api/interpreter", {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
-          body: "data=" + encodeURIComponent(query)
-        });
-        if (!ovRes.ok) return [];
-        const ovData = await ovRes.json();
-        const elements = Array.isArray(ovData.elements) ? ovData.elements : [];
-
-        const out = [];
-        for (const el of elements) {
-          const tags = el.tags || {};
-          const name = (tags.name || tags.brand || "").trim();
-          if (!name) continue;
-
-          let site = (tags.website || tags["contact:website"] || "").trim();
-          if (site && !/^https?:\/\//i.test(site)) site = "https://" + site;
-          if (isBadUrl(site)) site = "";
-
-          const phone = (tags.phone || tags["contact:phone"] || "").trim();
-          const tgHandle = normalizeTgHandle(tags["contact:telegram"] || tags.telegram || "");
-          const waDigits = normalizeWaPhone(tags["contact:whatsapp"] || tags.whatsapp || phone);
-          const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
-          const address = street ? `${city}, ${street}` : city;
-
-          out.push({
-            source: "OSM / Карты",
-            name,
-            address,
-            site,
-            phone,
-            tgHandle,
-            waDigits
-          });
-        }
-        return out;
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (!Array.isArray(data) || !data[0] || !data[0].boundingbox) return null;
+        const [s, n, w, e] = data[0].boundingbox.map(Number);
+        return { s, w, n, e };
       } catch (_) {
-        return [];
+        return null;
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    function buildPitch(companyName, nicheLabel, city, hasSite) {
-      if (!hasSite) {
-        return `Здравствуйте! У «${companyName}» (${city}, ${nicheLabel}) актуально посмотреть пример современного сайта с ИИ-ботом для приёма заявок?`;
+    async function queryOverpassMirror(endpoint, overpassQuery) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: "data=" + encodeURIComponent(overpassQuery),
+          signal: ctrl.signal
+        });
+        if (!res.ok) return { ok: false, elements: [], error: `HTTP ${res.status}` };
+        const json = await res.json();
+        return {
+          ok: true,
+          elements: Array.isArray(json.elements) ? json.elements : [],
+          error: ""
+        };
+      } catch (err) {
+        return { ok: false, elements: [], error: err && err.name ? err.name : "NetworkError" };
+      } finally {
+        clearTimeout(timer);
       }
-      return `Здравствуйте! Посмотрел сайт «${companyName}» (${city}) — интересно посмотреть концепт обновления с плавной анимацией, адаптацией под телефон и ИИ-ботом для заявок?`;
+    }
+
+    async function fetchCandidatesForCity(nicheObj, city) {
+      const bbox = await getCityBBox(city);
+      if (!bbox) {
+        return { candidates: [], diag: `Nominatim не вернул границы для ${city}` };
+      }
+
+      const query = `
+        [out:json][timeout:12];
+        (
+          nwr["name"~"${nicheObj.key}",i](${bbox.s},${bbox.w},${bbox.n},${bbox.e});
+          nwr["brand"~"${nicheObj.key}",i](${bbox.s},${bbox.w},${bbox.n},${bbox.e});
+        );
+        out center 35;
+      `;
+
+      let lastErr = "";
+      for (let i = 0; i < OVERPASS_MIRRORS.length; i++) {
+        const mirror = OVERPASS_MIRRORS[(state.stepCount + i) % OVERPASS_MIRRORS.length];
+        const r = await queryOverpassMirror(mirror, query);
+        if (r.ok) {
+          const parsed = [];
+          for (const el of r.elements) {
+            const tags = el.tags || {};
+            const name = (tags.name || tags.brand || "").trim();
+            if (!name) continue;
+
+            let site = (tags.website || tags["contact:website"] || "").trim();
+            if (site && !/^https?:\/\//i.test(site)) site = "https://" + site;
+            if (isBadUrl(site)) site = "";
+
+            const phone = (tags.phone || tags["contact:phone"] || "").trim();
+            const tgHandle = normalizeTgHandle(tags["contact:telegram"] || tags.telegram || "");
+            const waDigits = normalizeWaPhone(tags["contact:whatsapp"] || tags.whatsapp || phone);
+
+            const street = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
+            const address = street ? `${city}, ${street}` : city;
+
+            parsed.push({
+              source: "OSM / Карты",
+              name,
+              address,
+              site,
+              phone,
+              tgHandle,
+              waDigits
+            });
+          }
+          return { candidates: parsed, diag: `Источник: ${mirror.split("/")[2]} (элементов: ${parsed.length})` };
+        }
+        lastErr = `${mirror.split("/")[2]}: ${r.error}`;
+      }
+
+      return { candidates: [], diag: `Зеркала недоступны (${lastErr})` };
+    }
+
+    function passesFilter(item, mode) {
+      if (mode === "tg") return Boolean(item.tgHandle);
+      if (mode === "phone_wa") return Boolean(item.phone || item.waDigits);
+      if (mode === "site") return Boolean(item.site);
+      return Boolean(item.site || item.tgHandle || item.waDigits || item.phone);
+    }
+
+    function buildPitch(item) {
+      const tpl = item.site ? state.pitchWithSite : state.pitchNoSite;
+      return tpl
+        .replace(/\{name\}/g, item.name)
+        .replace(/\{city\}/g, item.city)
+        .replace(/\{niche\}/g, item.niche);
+    }
+
+    function buildLinks(item, pitch) {
+      const encoded = encodeURIComponent(pitch);
+      const tgUrl = item.tgHandle
+        ? `https://t.me/${item.tgHandle}?text=${encoded}`
+        : "";
+      const waUrl = item.waDigits
+        ? `https://wa.me/${item.waDigits}?text=${encoded}`
+        : "";
+      return { tgUrl, waUrl };
     }
 
     function openExternal(url) {
@@ -536,14 +1352,14 @@
       }
     }
 
-    function copyCurrentPitch() {
-      if (!currentPitch) return;
+    function copyText(text) {
+      if (!text) return;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(currentPitch)
+        navigator.clipboard.writeText(text)
           .then(() => showToast("Текст скопирован"))
-          .catch(() => fallbackCopy(currentPitch));
+          .catch(() => fallbackCopy(text));
       } else {
-        fallbackCopy(currentPitch);
+        fallbackCopy(text);
       }
     }
 
@@ -568,11 +1384,11 @@
       const hasSite = Boolean(lead.site);
       const siteMarkup = hasSite
         ? `<a class="site-link" href="${escapeAttr(lead.site)}" target="_blank" rel="noopener noreferrer">${escapeHtml(lead.site)}</a>`
-        : `<span>не подтверждён / нет</span>`;
+        : `<span>не указан в источнике</span>`;
 
-      const tgBtnClass = lead.tgUrl ? "btn-action btn-tg" : "btn-action btn-tg btn-disabled";
-      const waBtnClass = lead.waUrl ? "btn-action btn-wa" : "btn-action btn-wa btn-disabled";
-      const siteBtnClass = hasSite ? "btn-action btn-site" : "btn-action btn-site btn-disabled";
+      const tgClass = lead.tgUrl ? "btn-action btn-tg" : "btn-action btn-tg btn-disabled";
+      const waClass = lead.waUrl ? "btn-action btn-wa" : "btn-action btn-wa btn-disabled";
+      const siteClass = hasSite ? "btn-action btn-site" : "btn-action btn-site btn-disabled";
 
       container.innerHTML = `
         <article class="card">
@@ -580,6 +1396,7 @@
             <span class="pill pill-source">${escapeHtml(lead.source)}</span>
             <span class="pill pill-niche">${escapeHtml(lead.niche)}</span>
             <span class="pill pill-city">${escapeHtml(lead.city)}</span>
+            ${hasSite ? `<span class="pill pill-live">Сайт проверен</span>` : ""}
           </div>
 
           <h2 class="company-name">${escapeHtml(lead.name)}</h2>
@@ -599,35 +1416,139 @@
             </div>
             <div class="info-row">
               <span class="info-key">Telegram</span>
-              <span class="info-val">${escapeHtml(lead.tgHandle ? "@" + lead.tgHandle : "не указан в источнике")}</span>
+              <span class="info-val">${escapeHtml(lead.tgHandle ? "@" + lead.tgHandle : "не указан")}</span>
             </div>
           </div>
 
           <div class="pitch-box">
             <div class="pitch-label">
-              <span>Текст для отправки</span>
-              <span>Готов к вставке</span>
+              <span>Готовое сообщение</span>
+              <span>В ссылке на чат</span>
             </div>
             <div class="pitch-text">${escapeHtml(lead.pitch)}</div>
           </div>
 
           <div class="actions">
-            <button class="${tgBtnClass}" onclick="openExternal('${escapeJs(lead.tgUrl)}')">💬 Telegram чат/канал</button>
-            <button class="${waBtnClass}" onclick="openExternal('${escapeJs(lead.waUrl)}')">🟢 WhatsApp</button>
-            <button class="${siteBtnClass}" onclick="openExternal('${escapeJs(lead.site)}')">🌐 Открыть сайт</button>
-            <button class="btn-action btn-copy" onclick="copyCurrentPitch()">📋 Копировать текст</button>
+            <button class="${tgClass}" onclick="openExternal('${escapeJs(lead.tgUrl)}')">💬 Telegram чат</button>
+            <button class="${waClass}" onclick="openExternal('${escapeJs(lead.waUrl)}')">🟢 WhatsApp чат</button>
+            <button class="${siteClass}" onclick="openExternal('${escapeJs(lead.site)}')">🌐 Открыть сайт</button>
+            <button class="btn-action btn-copy" onclick="copyText(currentPitch)">📋 Копировать текст</button>
             <button class="btn-action btn-next-wide" onclick="runParse()">➡️ Следующая ниша / город</button>
           </div>
         </article>
       `;
     }
 
+    function renderHistory() {
+      const box = document.getElementById("historyList");
+      if (!state.history.length) {
+        box.innerHTML = `<div class="status-log">История пока пуста. Нажми «Найти следующую компанию» во вкладке «Парсер».</div>`;
+        return;
+      }
+
+      box.innerHTML = state.history.map((item, idx) => {
+        const { tgUrl, waUrl } = buildLinks(item, item.pitch);
+        return `
+          <div class="history-item">
+            <div class="history-title">${escapeHtml(item.name)}</div>
+            <div class="history-meta">${escapeHtml(item.niche)} • ${escapeHtml(item.city)}</div>
+            <div class="info-row">
+              <span class="info-key">Сайт:</span>
+              <span class="info-val">${escapeHtml(item.site || "—")}</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Контакты:</span>
+              <span class="info-val">${escapeHtml([item.tgHandle ? "@" + item.tgHandle : "", item.phone].filter(Boolean).join(" • ") || "—")}</span>
+            </div>
+            <div class="history-actions">
+              <button class="mini-btn" onclick="openHistoryCard(${idx})">Открыть карточку</button>
+              <button class="mini-btn" onclick="copyText(${JSON.stringify(item.pitch)})">Копировать текст</button>
+              ${tgUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(tgUrl)}')">TG</button>` : ""}
+              ${waUrl ? `<button class="mini-btn" onclick="openExternal('${escapeJs(waUrl)}')">WA</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openHistoryCard(idx) {
+      const item = state.history[idx];
+      if (!item) return;
+      currentPitch = item.pitch;
+      const { tgUrl, waUrl } = buildLinks(item, item.pitch);
+      switchTab("parse");
+      renderLeadCard({ ...item, tgUrl, waUrl });
+    }
+
+    function askClearHistory() {
+      openModal(
+        "Очистить историю найденных компаний?",
+        "Все сохранённые карточки и счётчик просмотренных компаний будут удалены.",
+        () => {
+          state.history = [];
+          state.seenKeys = [];
+          state.stepCount = 0;
+          saveState();
+          updateBadges();
+          renderHistory();
+          showToast("База очищена");
+        }
+      );
+    }
+
+    function exportCsv() {
+      if (!state.history.length) {
+        showToast("База пока пуста");
+        return;
+      }
+      const headers = ["niche", "city", "name", "address", "site", "phone", "telegram", "whatsapp", "tg_url", "wa_url", "pitch"];
+      const lines = [headers.join(";")];
+
+      for (const item of state.history) {
+        const { tgUrl, waUrl } = buildLinks(item, item.pitch);
+        const row = [
+          item.niche,
+          item.city,
+          item.name,
+          item.address,
+          item.site,
+          item.phone,
+          item.tgHandle ? "@" + item.tgHandle : "",
+          item.waDigits,
+          tgUrl,
+          waUrl,
+          item.pitch
+        ].map((v) => `"${String(v || "").replace(/"/g, '""')}"`);
+        lines.push(row.join(";"));
+      }
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "leads_rf.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("CSV файл выгружен");
+    }
+
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
-    function escapeAttr(str) { return String(str || "").replace(/"/g, "&quot;"); }
-    function escapeJs(str) { return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/"/g, "&quot;");
+    }
+
+    function escapeJs(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
 
     async function runParse() {
       if (isBusy) return;
@@ -635,87 +1556,91 @@
 
       const btn = document.getElementById("parseBtn");
       const statusEl = document.getElementById("rotationStatus");
-      const badgeEl = document.getElementById("sourceBadge");
+      const mirrorBadge = document.getElementById("mirrorBadge");
 
       btn.classList.add("loading");
-      btn.textContent = "⏳ Ищу реальную компанию...";
+      btn.textContent = "⏳ Ищу компанию...";
 
-      let found = null;
-      let usedNiche = "";
-      let usedCity = "";
+      const seenSet = new Set(state.seenKeys);
+      let foundLead = null;
+      let lastDiag = "";
+      let lastPair = "";
 
-      for (let attempt = 0; attempt < 6; attempt++) {
+      const maxAttempts = 8;
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        state.stepCount++;
+        updateBadges();
+
         const { nicheObj, city } = pickNicheAndCity();
-        usedNiche = nicheObj.label;
-        usedCity = city;
-        statusEl.textContent = `Поиск: ${usedNiche} • ${usedCity}`;
+        lastPair = `${nicheObj.label} • ${city}`;
+        statusEl.textContent = `Парсим: ${lastPair}`;
+        setLog(`Шаг ${state.stepCount}: запрашиваю открытые карты по паре «${nicheObj.label} — ${city}»...`);
 
-        const candidates = await fetchOsmCandidates(nicheObj, city);
+        const { candidates, diag } = await fetchCandidatesForCity(nicheObj, city);
+        lastDiag = diag;
+        mirrorBadge.textContent = diag.split(" ")[1] || "OSM";
+        setLog(diag);
+
         for (const c of candidates) {
           const key = `${c.name.toLowerCase()}|${city.toLowerCase()}`;
-          if (seenKeys.has(key)) continue;
+          if (seenSet.has(key)) continue;
 
-          let aliveSite = "";
-          if (c.site && await checkSiteAlive(c.site)) {
-            aliveSite = c.site;
+          let verifiedSite = "";
+          if (c.site) {
+            const alive = await checkSiteAlive(c.site);
+            if (alive) verifiedSite = c.site;
           }
 
-          // Берём только карточки, у которых есть либо живой сайт, либо реальный Telegram/телефон
-          if (!aliveSite && !c.tgHandle && !c.phone) continue;
+          const candidateItem = {
+            source: c.source,
+            niche: nicheObj.label,
+            city,
+            name: c.name,
+            address: c.address,
+            site: verifiedSite,
+            phone: c.phone,
+            tgHandle: c.tgHandle,
+            waDigits: c.waDigits
+          };
 
-          seenKeys.add(key);
-          found = { ...c, site: aliveSite };
+          if (!passesFilter(candidateItem, state.contactFilter)) continue;
+
+          seenSet.add(key);
+          state.seenKeys.push(key);
+          candidateItem.pitch = buildPitch(candidateItem);
+          foundLead = candidateItem;
           break;
         }
-        if (found) break;
+
+        if (foundLead) break;
       }
 
+      saveState();
       btn.classList.remove("loading");
-      btn.textContent = "⚡ Найти живую компанию";
+      btn.textContent = "⚡ Найти следующую компанию";
       isBusy = false;
 
-      if (!found) {
-        badgeEl.textContent = "Пусто";
+      if (!foundLead) {
         openModal(
-          "Живые карточки не найдены за проход",
-          `По паре «${usedNiche} — ${usedCity}» (и соседним шагам) открытый источник не вернул карточку с подтверждённым сайтом или контактом. Нажми поиск ещё раз — переключится следующая ниша и город.`
+          "За проход не нашлось подходящей карточки",
+          `Последняя пара: ${lastPair}\nДиагностика: ${lastDiag}\n\nПопробуй ослабить фильтр контактов («Все найденные») или нажать поиск ещё раз — переключится следующая ниша и город.`
         );
         return;
       }
 
-      const pitch = buildPitch(found.name, usedNiche, usedCity, Boolean(found.site));
-      currentPitch = pitch;
-      parsedCount++;
-      document.getElementById("parsedCounter").textContent = `Найдено: ${parsedCount}`;
-      badgeEl.textContent = found.source;
+      state.history.unshift(foundLead);
+      saveState();
+      updateBadges();
 
-      // Прямая ссылка на найденный Telegram-аккаунт/канал (без share/url)
-      const tgUrl = found.tgHandle
-        ? `https://t.me/${found.tgHandle}?text=${encodeURIComponent(pitch)}`
-        : "";
-
-      // Прямая ссылка wa.me только если номер реально найден в источнике
-      const waUrl = found.waDigits
-        ? `https://wa.me/${found.waDigits}?text=${encodeURIComponent(pitch)}`
-        : "";
-
-      renderLeadCard({
-        source: found.source,
-        niche: usedNiche,
-        city: usedCity,
-        name: found.name,
-        address: found.address,
-        site: found.site,
-        phone: found.phone,
-        tgHandle: found.tgHandle,
-        pitch,
-        tgUrl,
-        waUrl
-      });
+      currentPitch = foundLead.pitch;
+      const { tgUrl, waUrl } = buildLinks(foundLead, foundLead.pitch);
+      renderLeadCard({ ...foundLead, tgUrl, waUrl });
+      renderHistory();
     }
 
+    loadState();
     initSelectors();
-    runParse();
+    setContactFilter(state.contactFilter || "all");
   </script>
 </body>
 </html>
