@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>RubUp · Mini App</title>
+<meta name="claude:search" content="Многостраничный 3D-мини-апп для Telegram-бота: главная с кнопкой «Играть в RubUp» по реферальной ссылке, промокодом и двумя играми. Нажатие на «Коровка» или «Апгрейд» открывает отдельную страницу тактики. Неоновый стиль с частицами и вращающимся кубом.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0a0516;--a:#ff3d9a;--b:#7a5cff;--c:#18e1ff;--mut:#b9b0d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+.glow{position:fixed;inset:0;z-index:0;background:radial-gradient(60% 40% at 15% 8%,#7a5cff66,transparent),radial-gradient(50% 40% at 95% 35%,#ff3d9a55,transparent),radial-gradient(60% 50% at 50% 105%,#18e1ff44,transparent);animation:hue 9s ease-in-out infinite alternate}
+@keyframes hue{to{filter:hue-rotate(50deg) saturate(1.4);transform:scale(1.1)}}
+canvas{position:fixed;inset:0;z-index:0;width:100%;height:100%}
+.view{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:22px 18px 48px;display:none}
+.view.on{display:block;animation:enter .55s cubic-bezier(.2,.9,.25,1.1)}
+@keyframes enter{from{opacity:0;transform:translateY(30px) scale(.96) rotateX(8deg)}}
+.stage{perspective:800px;height:180px;display:flex;align-items:center;justify-content:center;animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-12px)}}
+.cube{width:90px;height:90px;position:relative;transform-style:preserve-3d;animation:sp 9s linear infinite}
+.cube i{position:absolute;inset:0;border-radius:18px;border:2px solid #fff9;display:flex;align-items:center;justify-content:center;font:900 42px system-ui;font-style:normal;background:linear-gradient(135deg,#ff3d9add,#7a5cffdd);box-shadow:inset 0 0 28px #fff5,0 0 40px #ff3d9a88}
+.cube i:nth-child(1){transform:translateZ(45px)}
+.cube i:nth-child(2){transform:rotateY(180deg) translateZ(45px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(45px);background:linear-gradient(135deg,#18e1ffdd,#7a5cffdd)}
+.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(45px);background:linear-gradient(135deg,#18e1ffdd,#7a5cffdd)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(45px)}
+.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(45px)}
+@keyframes sp{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(340deg) rotateY(360deg)}}
+h1{text-align:center;margin:2px 0 4px;font-size:36px;background:linear-gradient(90deg,var(--c),var(--a),var(--b),var(--c));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:300% 0}}
+.sub{text-align:center;color:var(--mut);margin:0 0 20px}
+.card{background:linear-gradient(160deg,#ffffff1f,#ffffff08);border:1px solid #ffffff30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:24px;padding:18px;margin-bottom:14px;box-shadow:0 18px 50px #0009;transition:transform .15s ease-out}
+.lab{font-size:12px;text-transform:uppercase;letter-spacing:2px;color:var(--mut);margin-bottom:10px}
+.btn{position:relative;overflow:hidden;display:block;width:100%;text-align:center;text-decoration:none;color:#fff;font:800 19px system-ui;padding:18px;border-radius:18px;border:0;cursor:pointer;background:linear-gradient(90deg,var(--a),var(--b),var(--c),var(--a));background-size:300%;animation:sh 5s linear infinite,pl 2s ease-in-out infinite;box-shadow:0 10px 30px #ff3d9a66,inset 0 2px 0 #fff6;transition:transform .12s}
+.btn:active{transform:scale(.95)}
+.btn.ghost{background:#ffffff14;border:1px solid #ffffff44;box-shadow:none;animation:none;margin-top:10px}
+@keyframes pl{50%{box-shadow:0 14px 46px #7a5cffaa,inset 0 2px 0 #fff6}}
+.promo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.code{font:900 30px ui-monospace,Menlo,monospace;letter-spacing:4px;color:var(--c);text-shadow:0 0 18px var(--c)}
+.copy{border:1px solid #fff5;background:#ffffff14;color:#fff;border-radius:14px;padding:12px 16px;font:700 15px system-ui;cursor:pointer}
+.game{display:flex;align-items:center;gap:14px;cursor:pointer;color:inherit;text-decoration:none}
+.ico{flex:none;width:68px;height:68px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;background:linear-gradient(135deg,var(--b),var(--a));box-shadow:0 10px 24px #7a5cff77,inset 0 2px 0 #fff6;animation:bob 3s ease-in-out infinite}
+.game:nth-of-type(2) .ico{animation-delay:-1.5s}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-4deg)}}
+.game h2{margin:0 0 3px;font-size:22px}
+.game p{margin:0;color:var(--mut);font-size:14px}
+.arrow{margin-left:auto;font-size:26px;color:var(--c)}
+.back{background:#ffffff14;border:1px solid #fff4;color:#fff;border-radius:14px;padding:10px 16px;font:700 15px system-ui;cursor:pointer;margin-bottom:6px}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;perspective:800px;margin:8px 0 18px}
+.big{width:130px;height:130px;border-radius:36px;display:flex;align-items:center;justify-content:center;font-size:72px;background:linear-gradient(135deg,var(--b),var(--a));box-shadow:0 24px 60px #ff3d9a77,inset 0 3px 0 #fff7;animation:turn 6s ease-in-out infinite}
+@keyframes turn{0%,100%{transform:rotateY(-25deg) rotateX(8deg)}50%{transform:rotateY(25deg) rotateX(-8deg) translateY(-8px)}}
+.hero h1{margin-top:18px}
+.desc{font-size:19px;line-height:1.5;text-align:center}
+.desc a{color:var(--c);font-weight:900;text-decoration:none;text-shadow:0 0 14px var(--c)}
+.note{text-align:center;color:#8d83b3;font-size:12px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="glow"></div><canvas id="fx"></canvas>
+
+<section class="view" id="v-home">
+  <div class="stage"><div class="cube"><i>R</i><i>U</i><i>B</i><i>U</i><i>P</i><i>★</i></div></div>
+  <h1>RubUp</h1>
+  <p class="sub">Заходи, играй и забирай бонус</p>
+  <div class="card"><a class="btn" href="https://t.me/rubup?start=8571568686" target="_blank" rel="noopener">🎮 Играть в RubUp</a></div>
+  <div class="card">
+    <div class="lab">Промокод</div>
+    <div class="promo"><div class="code">CTOTQ</div><button class="copy" data-copy="CTOTQ">Копировать</button></div>
+  </div>
+  <div class="lab" style="margin:18px 4px 10px">Тактики</div>
+  <a class="card game tilt" href="#cow"><div class="ico">🐮</div><div><h2>Коровка</h2><p>Нажми, чтобы открыть тактику</p></div><div class="arrow">›</div></a>
+  <a class="card game tilt" href="#upgrade"><div class="ico">🚀</div><div><h2>Апгрейд</h2><p>Нажми, чтобы открыть тактику</p></div><div class="arrow">›</div></a>
+  <p class="note">18+ · Играйте ответственно. Результат игры не гарантирован.</p>
+</section>
+
+<section class="view" id="v-cow">
+  <button class="back" onclick="location.hash='home'">‹ Назад</button>
+  <div class="hero"><div class="big">🐮</div><h1>Коровка</h1><p class="sub">Тактика</p></div>
+  <div class="card tilt"><div class="lab">Описание</div><div class="desc">За созданием бота и тактики:<br><a href="https://t.me/ctotq" target="_blank" rel="noopener">@Ctotq</a></div></div>
+  <a class="btn" href="https://t.me/ctotq" target="_blank" rel="noopener">✉️ Написать @Ctotq</a>
+  <a class="btn ghost" href="https://t.me/rubup?start=8571568686" target="_blank" rel="noopener">🎮 Играть в RubUp</a>
+  <div class="card" style="margin-top:14px"><div class="lab">Промокод</div><div class="promo"><div class="code">CTOTQ</div><button class="copy" data-copy="CTOTQ">Копировать</button></div></div>
+</section>
+
+<section class="view" id="v-upgrade">
+  <button class="back" onclick="location.hash='home'">‹ Назад</button>
+  <div class="hero"><div class="big">🚀</div><h1>Апгрейд</h1><p class="sub">Тактика</p></div>
+  <div class="card tilt"><div class="lab">Описание</div><div class="desc">За созданием бота и тактики:<br><a href="https://t.me/ctotq" target="_blank" rel="noopener">@Ctotq</a></div></div>
+  <a class="btn" href="https://t.me/ctotq" target="_blank" rel="noopener">✉️ Написать @Ctotq</a>
+  <a class="btn ghost" href="https://t.me/rubup?start=8571568686" target="_blank" rel="noopener">🎮 Играть в RubUp</a>
+  <div class="card" style="margin-top:14px"><div class="lab">Промокод</div><div class="promo"><div class="code">CTOTQ</div><button class="copy" data-copy="CTOTQ">Копировать</button></div></div>
+</section>
+
+<script>
+var map={home:'v-home',cow:'v-cow',upgrade:'v-upgrade'};
+function route(){
+  var h=(location.hash||'#home').slice(1);if(!map[h])h='home';
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')});
+  document.getElementById(map[h]).classList.add('on');
+  window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-copy]');if(!b)return;
+  var t=b.getAttribute('data-copy');
+  function ok(){b.textContent='Скопировано ✓';setTimeout(function(){b.textContent='Копировать'},1600)}
+  try{navigator.clipboard.writeText(t).then(ok,ok)}catch(x){ok()}
+});
+
+document.addEventListener('pointermove',function(e){
+  var c=e.target.closest('.tilt');if(!c)return;
+  var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+  c.style.transform='perspective(700px) rotateY('+(x*10)+'deg) rotateX('+(-y*10)+'deg) scale(1.02)';
+});
+document.addEventListener('pointerout',function(e){
+  var c=e.target.closest('.tilt');if(c)c.style.transform='';
+});
+
+var cv=document.getElementById('fx'),cx=cv.getContext('2d'),P=[],W,H;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+var cols=['#ff3d9a','#7a5cff','#18e1ff'];
+for(var i=0;i<46;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+1,s:Math.random()*.6+.2,c:cols[i%3]});
+(function loop(){
+  cx.clearRect(0,0,W,H);
+  P.forEach(function(p){
+    p.y-=p.s;if(p.y<-10){p.y=H+10;p.x=Math.random()*W}
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,6.3);cx.fillStyle=p.c;cx.shadowColor=p.c;cx.shadowBlur=14;cx.globalAlpha=.7;cx.fill();
+  });
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
